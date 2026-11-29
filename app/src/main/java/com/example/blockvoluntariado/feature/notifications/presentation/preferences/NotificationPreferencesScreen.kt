@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.notifications.presentation.preferences
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,7 +64,7 @@ fun NotificationPreferencesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Preferencias de Alertas", fontWeight = FontWeight.Bold) },
+                title = { Text(bvText("Preferencias de Alertas"), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(imageVector = west, contentDescription = "Volver")
@@ -88,7 +90,7 @@ fun NotificationPreferencesScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Configura cómo y cuándo deseas enterarte de cambios en tus postulaciones, actividades de campo y certificados digitales emitidos.",
+                        text = bvText("Configura cómo y cuándo deseas enterarte de cambios en tus postulaciones, actividades de campo y certificados digitales emitidos."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -130,7 +132,7 @@ fun NotificationPreferencesScreen(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text("Guardar Preferencias")
+                    Text(bvText("Guardar Preferencias"))
                 }
             }
         }

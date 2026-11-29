@@ -30,10 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.example.blockvoluntariado.core.ui.theme.LocalAppearanceState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.blockvoluntariado.core.ui.theme.AppearanceControls
+import com.example.blockvoluntariado.core.ui.theme.bvText
 import com.example.blockvoluntariado.core.ui.search
 import com.example.blockvoluntariado.core.ui.person
 
@@ -50,19 +53,19 @@ fun OnboardingScreen(
 ) {
     val steps = listOf(
         OnboardingStep(
-            tag = "CONECTA CON CAUSAS",
-            title = "Encuentra tu Voluntariado Ideal",
-            subtitle = "Explora oportunidades comunitarias diseñadas para universitarios con horarios flexibles y cercanía a tu zona."
+            tag = bvText("CONECTA CON CAUSAS"),
+            title = bvText("Encuentra tu Voluntariado Ideal"),
+            subtitle = bvText("Explora oportunidades comunitarias diseñadas para universitarios con horarios flexibles y cercanía a tu zona.")
         ),
         OnboardingStep(
-            tag = "ASISTENCIA EN CAMPO",
-            title = "Valida tu Impacto en Tiempo Real",
-            subtitle = "Registra tu participación en jornadas sociales de forma ágil y lleva el cómputo oficial de tus horas sociales."
+            tag = bvText("ASISTENCIA EN CAMPO"),
+            title = bvText("Valida tu Impacto en Tiempo Real"),
+            subtitle = bvText("Registra tu participación en jornadas sociales de forma ágil y lleva el cómputo oficial de tus horas sociales.")
         ),
         OnboardingStep(
-            tag = "CERTIFICADOS DIGITALES",
-            title = "Reconocimiento y Respaldo Oficial",
-            subtitle = "Obtén certificados emitidos con firma criptográfica SHA-256 e insignias para enriquecer tu perfil profesional."
+            tag = bvText("CERTIFICADOS DIGITALES"),
+            title = bvText("Reconocimiento y Respaldo Oficial"),
+            subtitle = bvText("Obtén certificados emitidos con firma criptográfica SHA-256 e insignias para enriquecer tu perfil profesional.")
         )
     )
 
@@ -75,13 +78,16 @@ fun OnboardingScreen(
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        MaterialTheme.colorScheme.primary,
-                        MaterialTheme.colorScheme.primaryContainer,
+                        if (LocalAppearanceState.current.darkMode) Color(0xFF113A79) else MaterialTheme.colorScheme.primary,
+                        if (LocalAppearanceState.current.darkMode) Color(0xFF214D83) else MaterialTheme.colorScheme.primaryContainer,
                         MaterialTheme.colorScheme.surface
                     )
                 )
             )
     ) {
+        AppearanceControls(
+            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+        )
         // Upper Visual Hero Section
         Column(
             modifier = Modifier
@@ -160,8 +166,8 @@ fun OnboardingScreen(
         OnboardingInformationCard(
             title = currentStep.title,
             subTitle = currentStep.subtitle,
-            primaryButtonText = if (currentStepIndex < steps.lastIndex) "Siguiente" else "Iniciar Sesión",
-            secondaryButtonText = if (currentStepIndex < steps.lastIndex) "Saltar" else "Crear Cuenta Nueva",
+            primaryButtonText = if (currentStepIndex < steps.lastIndex) bvText("Siguiente") else bvText("Iniciar Sesión"),
+            secondaryButtonText = if (currentStepIndex < steps.lastIndex) bvText("Saltar") else bvText("Crear Cuenta Nueva"),
             onPrimaryClick = {
                 if (currentStepIndex < steps.lastIndex) {
                     currentStepIndex++

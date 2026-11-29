@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.gamificationFeedback.presentation.recognition
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,7 +44,7 @@ fun EvaluacionDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Evaluar Desempeño",
+                text = bvText("Evaluar Desempeño"),
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.titleMedium
             )
@@ -53,7 +55,7 @@ fun EvaluacionDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "¿Cómo calificarías tu experiencia con $targetName?",
+                    text = bvText("¿Cómo calificarías tu experiencia con $targetName?"),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -69,7 +71,7 @@ fun EvaluacionDialog(
                         Text(
                             text = if (star <= selectedScore) "★" else "☆",
                             fontSize = 36.sp,
-                            color = if (star <= selectedScore) Color(0xFFFFB300) else Color.LightGray,
+                            color = if (star <= selectedScore) Color(0xFFFFB300) else MaterialTheme.colorScheme.outlineVariant,
                             modifier = Modifier
                                 .clickable { selectedScore = star }
                                 .padding(horizontal = 4.dp)
@@ -86,7 +88,7 @@ fun EvaluacionDialog(
                         else -> "Deficiente (1/5)"
                     },
                     fontSize = 12.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold
                 )
 
@@ -95,8 +97,8 @@ fun EvaluacionDialog(
                 OutlinedTextField(
                     value = feedbackText,
                     onValueChange = { feedbackText = it },
-                    label = { Text("Comentarios y Recomendaciones") },
-                    placeholder = { Text("Escribe un breve testimonio o retroalimentación...") },
+                    label = { Text(bvText("Comentarios y Recomendaciones")) },
+                    placeholder = { Text(bvText("Escribe un breve testimonio o retroalimentación...")) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
                     minLines = 3,
@@ -109,12 +111,12 @@ fun EvaluacionDialog(
                 onClick = { onSubmit(selectedScore, feedbackText.ifBlank { null }) },
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("Enviar Calificación")
+                Text(bvText("Enviar Calificación"))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar")
+                Text(bvText("Cancelar"))
             }
         }
     )

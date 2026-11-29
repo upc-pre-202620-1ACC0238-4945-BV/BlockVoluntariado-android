@@ -1,6 +1,8 @@
 
 package com.example.blockvoluntariado.feature.volunteerProfile.presentation
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -67,13 +70,12 @@ fun ProfileHomeScreen(
             },
 
             title = {
-                Text("¿Cerrar sesión?")
+                Text(bvText("¿Cerrar sesión?"))
             },
 
             text = {
                 Text(
-                    "¿Estás seguro de que deseas cerrar tu sesión? " +
-                            "Podrás iniciar sesión nuevamente con otra cuenta."
+                    bvText("¿Estás seguro de que deseas cerrar tu sesión? Podrás iniciar sesión nuevamente con otra cuenta.")
                 )
             },
 
@@ -85,7 +87,7 @@ fun ProfileHomeScreen(
                         onLogout()
                     }
                 ) {
-                    Text("Salir")
+                    Text(bvText("Salir"))
                 }
             },
 
@@ -96,7 +98,7 @@ fun ProfileHomeScreen(
                         showLogoutConfirmation = false
                     }
                 ) {
-                    Text("Cancelar")
+                    Text(bvText("Cancelar"))
                 }
             }
         )
@@ -106,7 +108,7 @@ fun ProfileHomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF5F7FA))
+            .background(MaterialTheme.colorScheme.background)
     ) {
 
         // Contenido original del perfil
@@ -114,7 +116,7 @@ fun ProfileHomeScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .background(Color(0xFFF5F7FA)),
+                .background(MaterialTheme.colorScheme.background),
 
             contentAlignment = Alignment.Center
         ) {
@@ -171,7 +173,7 @@ fun ProfileHomeScreen(
                 else -> {
 
                     Text(
-                        text = "No hay información del voluntario."
+                        text = bvText("No hay información del voluntario.")
                     )
                 }
             }
@@ -193,7 +195,11 @@ fun ProfileHomeScreen(
         }
 
         // Botón de cerrar sesión
-        OutlinedButton(
+        Button(
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary
+            ),
             onClick = {
                 showLogoutConfirmation = true
             },
@@ -209,11 +215,11 @@ fun ProfileHomeScreen(
         ) {
 
             Text(
-                text = if (isSigningOut) {
+                text = bvText(if (isSigningOut) {
                     "Cerrando sesión..."
                 } else {
                     "Cerrar sesión"
-                }
+                })
             )
         }
     }

@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.notifications.presentation.inbox
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,7 +76,7 @@ fun NotificationsInboxScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Notificaciones",
+                        text = bvText("Notificaciones"),
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp
                     )
@@ -89,7 +91,7 @@ fun NotificationsInboxScreen(
                 },
                 actions = {
                     TextButton(onClick = { viewModel.markAllAsRead() }) {
-                        Text("Leer todas", fontSize = 12.sp)
+                        Text(bvText("Leer todas"), fontSize = 12.sp)
                     }
                     IconButton(onClick = onNavigateToPreferences) {
                         Icon(
@@ -120,7 +122,7 @@ fun NotificationsInboxScreen(
                 FilterChip(
                     selected = !uiState.filterUnreadOnly,
                     onClick = { viewModel.toggleFilter(false) },
-                    label = { Text("Todas") }
+                    label = { Text(bvText("Todas")) }
                 )
                 FilterChip(
                     selected = uiState.filterUnreadOnly,
@@ -207,10 +209,10 @@ fun NotificationItemCard(
                 modifier = Modifier.size(38.dp),
                 shape = CircleShape,
                 color = when (notification.type) {
-                    NotificationType.POSTULACION_STATUS -> Color(0xFFE3F2FD)
-                    NotificationType.ACTIVIDAD_RECORDATORIO -> Color(0xFFFFF3E0)
-                    NotificationType.CERTIFICADO_EMITIDO -> Color(0xFFE8F5E9)
-                    NotificationType.SISTEMA -> Color(0xFFECEFF1)
+                    NotificationType.POSTULACION_STATUS -> MaterialTheme.colorScheme.primaryContainer
+                    NotificationType.ACTIVIDAD_RECORDATORIO -> MaterialTheme.colorScheme.secondaryContainer
+                    NotificationType.CERTIFICADO_EMITIDO -> MaterialTheme.colorScheme.tertiaryContainer
+                    NotificationType.SISTEMA -> MaterialTheme.colorScheme.surfaceVariant
                 }
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -245,7 +247,7 @@ fun NotificationItemCard(
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
-                                .background(Color(0xFF014F92), CircleShape)
+                                .background(MaterialTheme.colorScheme.secondary, CircleShape)
                         )
                     }
                 }
@@ -261,9 +263,9 @@ fun NotificationItemCard(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "${notification.type.displayName} • ${notification.sentAt}",
+                    text = bvText("${notification.type.displayName} • ${notification.sentAt}"),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

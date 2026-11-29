@@ -1,6 +1,14 @@
 package com.example.blockvoluntariado
 
 import android.os.Bundle
+import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalContext
+import com.example.blockvoluntariado.core.ui.theme.LocalAppearanceState
+import com.example.blockvoluntariado.core.ui.theme.rememberAppearanceState
+import com.example.blockvoluntariado.core.ui.theme.withStoredLanguage
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,11 +26,22 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withStoredLanguage())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            BlockVoluntariadoTheme {
+            val appearance = rememberAppearanceState(LocalContext.current)
+            SideEffect {
+                val bars = WindowCompat.getInsetsController(window, window.decorView)
+                bars.isAppearanceLightStatusBars = !appearance.darkMode
+                bars.isAppearanceLightNavigationBars = !appearance.darkMode
+            }
+            CompositionLocalProvider(LocalAppearanceState provides appearance) {
+                BlockVoluntariadoTheme(darkTheme = appearance.darkMode) {
                 val rootNavController = rememberNavController()
 
                 NavHost(
@@ -56,6 +75,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                }
                 }
             }
         }

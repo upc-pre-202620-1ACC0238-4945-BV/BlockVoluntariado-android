@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.gamificationFeedback.presentation.recognition
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,7 +58,7 @@ fun CertificadoDetailDialog(
                 .fillMaxWidth()
                 .padding(8.dp),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
         ) {
             Column(
@@ -76,12 +78,12 @@ fun CertificadoDetailDialog(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Surface(
-                            color = Color(0xFF014F92),
+                            color = MaterialTheme.colorScheme.secondary,
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
-                                text = "BLOCKVOLUNTARIADO CERTIFIED",
-                                color = Color.White,
+                                text = bvText("BLOCKVOLUNTARIADO CERTIFIED"),
+                                color = MaterialTheme.colorScheme.onSecondary,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -91,19 +93,19 @@ fun CertificadoDetailDialog(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = "CERTIFICADO OFICIAL DE VOLUNTARIADO",
+                            text = bvText("CERTIFICADO OFICIAL DE VOLUNTARIADO"),
                             fontWeight = FontWeight.Black,
                             fontSize = 16.sp,
-                            color = Color(0xFF17202A),
+                            color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "Por cuanto se certifica la labor y horas de impacto social en:",
+                            text = bvText("Por cuanto se certifica la labor y horas de impacto social en:"),
                             fontSize = 12.sp,
-                            color = Color(0xFF555555),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
 
@@ -113,13 +115,13 @@ fun CertificadoDetailDialog(
                             text = certificate.convocatoriaTitle,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = Color(0xFF014F92),
+                            color = MaterialTheme.colorScheme.secondary,
                             textAlign = TextAlign.Center
                         )
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        HorizontalDivider(color = Color(0xFFE5EAF0))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                         Spacer(modifier = Modifier.height(10.dp))
 
@@ -128,21 +130,21 @@ fun CertificadoDetailDialog(
                             horizontalArrangement = Arrangement.SpaceAround
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Horas Acreditadas", fontSize = 11.sp, color = Color.Gray)
+                                Text(bvText("Horas Acreditadas"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(
-                                    "${certificate.accreditedHours} Horas",
+                                    bvText("${certificate.accreditedHours} Horas"),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 16.sp,
                                     color = Color(0xFF2E7D32)
                                 )
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Fecha de Emisión", fontSize = 11.sp, color = Color.Gray)
+                                Text(bvText("Fecha de Emisión"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(
                                     certificate.issuedAt,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp,
-                                    color = Color(0xFF17202A)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -151,7 +153,7 @@ fun CertificadoDetailDialog(
 
                         // Blockchain Hash Section
                         Surface(
-                            color = Color(0xFFF8F9FA),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -162,13 +164,13 @@ fun CertificadoDetailDialog(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Firma Digital SHA-256",
+                                        text = bvText("Firma Digital SHA-256"),
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF014F92)
+                                        color = MaterialTheme.colorScheme.secondary
                                     )
                                     Text(
-                                        text = "VERIFICADO",
+                                        text = bvText("VERIFICADO"),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF2E7D32)
@@ -179,7 +181,7 @@ fun CertificadoDetailDialog(
                                     text = certificate.verificationHash,
                                     fontSize = 10.sp,
                                     fontFamily = FontFamily.Monospace,
-                                    color = Color(0xFF444444)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -200,16 +202,16 @@ fun CertificadoDetailDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Copiar Hash", fontSize = 13.sp)
+                        Text(bvText("Copiar Hash"), fontSize = 13.sp)
                     }
 
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF014F92)),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Cerrar", fontSize = 13.sp)
+                        Text(bvText("Cerrar"), fontSize = 13.sp)
                     }
                 }
             }

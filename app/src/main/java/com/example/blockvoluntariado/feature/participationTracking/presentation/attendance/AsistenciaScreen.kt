@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.participationTracking.presentation.attendance
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,9 +77,9 @@ fun AsistenciaScreen(
     if (showConfirmCompleteDialog) {
         AlertDialog(
             onDismissRequest = { showConfirmCompleteDialog = false },
-            title = { Text("Finalizar Jornada") },
+            title = { Text(bvText("Finalizar Jornada")) },
             text = {
-                Text("¿Confirmas que la actividad ha culminado? Esto acreditará oficialmente las horas de voluntariado y emitirá el registro de participación.")
+                Text(bvText("¿Confirmas que la actividad ha culminado? Esto acreditará oficialmente las horas de voluntariado y emitirá el registro de participación."))
             },
             confirmButton = {
                 Button(
@@ -87,12 +89,12 @@ fun AsistenciaScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
                 ) {
-                    Text("Confirmar y Acreditar")
+                    Text(bvText("Confirmar y Acreditar"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmCompleteDialog = false }) {
-                    Text("Cancelar")
+                    Text(bvText("Cancelar"))
                 }
             }
         )
@@ -101,7 +103,7 @@ fun AsistenciaScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Control de Asistencia", fontWeight = FontWeight.Bold) },
+                title = { Text(bvText("Control de Asistencia"), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -139,9 +141,9 @@ fun AsistenciaScreen(
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Guardando...")
+                            Text(bvText("Guardando..."))
                         } else {
-                            Text("Guardar Asistencias en Campo", fontWeight = FontWeight.SemiBold)
+                            Text(bvText("Guardar Asistencias en Campo"), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -194,11 +196,11 @@ fun AsistenciaScreen(
 
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Lugar: ${actividad.lugar}",
+                                    text = bvText("Lugar: ${actividad.lugar}"),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                                 Text(
-                                    text = "Fecha: ${actividad.fechaActividad}",
+                                    text = bvText("Fecha: ${actividad.fechaActividad}"),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
 
@@ -215,7 +217,7 @@ fun AsistenciaScreen(
                                             ),
                                             shape = RoundedCornerShape(10.dp)
                                         ) {
-                                            Text("Iniciar Actividad (Pase de Lista)")
+                                            Text(bvText("Iniciar Actividad (Pase de Lista)"))
                                         }
                                     }
                                     EstadoActividad.EN_CURSO -> {
@@ -227,17 +229,17 @@ fun AsistenciaScreen(
                                             ),
                                             shape = RoundedCornerShape(10.dp)
                                         ) {
-                                            Text("Finalizar Jornada y Acreditar Horas")
+                                            Text(bvText("Finalizar Jornada y Acreditar Horas"))
                                         }
                                     }
                                     EstadoActividad.COMPLETADA -> {
                                         Surface(
-                                            color = Color(0xFFE8F5E9),
+                                            color = MaterialTheme.colorScheme.tertiaryContainer,
                                             shape = RoundedCornerShape(8.dp),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Text(
-                                                text = "✓ Actividad culminada con éxito y horas certificadas.",
+                                                text = bvText("✓ Actividad culminada con éxito y horas certificadas."),
                                                 color = Color(0xFF2E7D32),
                                                 fontWeight = FontWeight.SemiBold,
                                                 modifier = Modifier.padding(12.dp)
@@ -253,7 +255,7 @@ fun AsistenciaScreen(
 
                 item {
                     Text(
-                        text = "Participantes (${uiState.participants.size})",
+                        text = bvText("Participantes (${uiState.participants.size})"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -309,7 +311,7 @@ fun ParticipantAttendanceCard(
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Text(
-                        text = "ID: ${participant.volunteerId} | Postulación #${participant.postulacionId}",
+                        text = bvText("ID: ${participant.volunteerId} | Postulación #${participant.postulacionId}"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -339,7 +341,7 @@ fun ParticipantAttendanceCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Horas a certificar:",
+                        text = bvText("Horas a certificar:"),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -353,11 +355,11 @@ fun ParticipantAttendanceCard(
                             modifier = Modifier.size(36.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
-                            Text("-", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(bvText("-"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
 
                         Text(
-                            text = "${participant.certifiedHours} hrs",
+                            text = bvText("${participant.certifiedHours} hrs"),
                             modifier = Modifier.padding(horizontal = 12.dp),
                             fontWeight = FontWeight.Bold
                         )
@@ -372,7 +374,7 @@ fun ParticipantAttendanceCard(
                             modifier = Modifier.size(36.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
-                            Text("+", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(bvText("+"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -383,8 +385,8 @@ fun ParticipantAttendanceCard(
                     value = participant.supervisorNotes ?: "",
                     onValueChange = { if (isEditable) onNotesChanged(it) },
                     enabled = isEditable,
-                    label = { Text("Notas de supervisión / desempeño") },
-                    placeholder = { Text("Ej. Excelente puntualidad y liderazgo") },
+                    label = { Text(bvText("Notas de supervisión / desempeño")) },
+                    placeholder = { Text(bvText("Ej. Excelente puntualidad y liderazgo")) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     singleLine = true

@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.authOnboarding.presentation.login
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import com.example.blockvoluntariado.core.ui.theme.AppearanceControls
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +55,15 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Scaffold { innerPadding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.End
+            ) { AppearanceControls() }
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -62,39 +73,22 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Brand Logo & Title
-            Card(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(24.dp)),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "BV",
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+            com.example.blockvoluntariado.core.ui.theme.BrandHeroBanner(
+                title = "BlockVoluntariado",
+                subtitle = bvText("Tu talento transforma comunidades")
+            )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "Iniciar Sesión",
+                text = bvText("Iniciar Sesión"),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = "Ingresa para acceder a convocatorias y registrar tu asistencia",
+                text = bvText("Ingresa para acceder a convocatorias y registrar tu asistencia"),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -127,8 +121,8 @@ fun LoginScreen(
             OutlinedTextField(
                 value = uiState.emailOrUsername,
                 onValueChange = viewModel::onEmailOrUsernameChange,
-                label = { Text("Correo o Usuario") },
-                placeholder = { Text("ejemplo@upc.edu.pe") },
+                label = { Text(bvText("Correo o Usuario")) },
+                placeholder = { Text(bvText("ejemplo@upc.edu.pe")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
@@ -141,7 +135,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = uiState.password,
                 onValueChange = viewModel::onPasswordChange,
-                label = { Text("Contraseña") },
+                label = { Text(bvText("Contraseña")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
@@ -149,7 +143,7 @@ fun LoginScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 trailingIcon = {
                     Text(
-                        text = if (uiState.isPasswordVisible) "Ocultar" else "Ver",
+                        text = bvText(if (uiState.isPasswordVisible) "Ocultar" else "Ver"),
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 13.sp,
                         modifier = Modifier
@@ -167,7 +161,7 @@ fun LoginScreen(
                 contentAlignment = Alignment.CenterEnd
             ) {
                 Text(
-                    text = "¿Olvidaste tu contraseña?",
+                    text = bvText("¿Olvidaste tu contraseña?"),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
@@ -194,7 +188,7 @@ fun LoginScreen(
                     )
                 } else {
                     Text(
-                        text = "Ingresar",
+                        text = bvText("Ingresar"),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -212,7 +206,7 @@ fun LoginScreen(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
-                    text = "Llenar con cuenta Demo",
+                    text = bvText("Llenar con cuenta Demo"),
                     fontSize = 14.sp
                 )
             }
@@ -225,12 +219,12 @@ fun LoginScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "¿No tienes una cuenta? ",
+                    text = bvText("¿No tienes una cuenta? "),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "Regístrate aquí",
+                    text = bvText("Regístrate aquí"),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,

@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.discoveryVolunteering.presentation
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +17,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,11 +30,6 @@ import com.example.blockvoluntariado.core.ui.calendar_today
 import com.example.blockvoluntariado.core.ui.location_on
 import com.example.blockvoluntariado.feature.discoveryVolunteering.domain.Convocatoria
 
-val PrimaryBlue = Color(0xFF014F92)
-val SecondaryOrange = Color(0xFFFE6802)
-val BackgroundWhite = Color(0xFFFFFFFF)
-val TextPrimary = Color(0xFF17202A)
-val TextSecondary = Color(0xFF667085)
 
 @Composable
 fun ConvocatoriaCard(
@@ -43,11 +41,11 @@ fun ConvocatoriaCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = BackgroundWhite
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
         Column(
             modifier = Modifier
@@ -57,7 +55,7 @@ fun ConvocatoriaCard(
 
             Text(
                 text = convocatoria.title,
-                color = PrimaryBlue,
+                color = MaterialTheme.colorScheme.secondary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -67,7 +65,7 @@ fun ConvocatoriaCard(
 
             Text(
                 text = convocatoria.description,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp
             )
 
@@ -81,13 +79,13 @@ fun ConvocatoriaCard(
                 Icon(
                     imageVector = location_on,
                     contentDescription = "Ubicación",
-                    tint = SecondaryOrange,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = convocatoria.ubicacion.district ?: "Ubicación no especificada",
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 14.sp
                 )
             }
@@ -102,7 +100,7 @@ fun ConvocatoriaCard(
                 Icon(
                     imageVector = calendar_today,
                     contentDescription = "Fecha",
-                    tint = SecondaryOrange,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -114,7 +112,7 @@ fun ConvocatoriaCard(
 
                 Text(
                     text = if (fechaFormatted.isNotBlank()) fechaFormatted else "Fecha no especificada",
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 14.sp
                 )
             }
@@ -123,8 +121,8 @@ fun ConvocatoriaCard(
 
 
             Text(
-                text = "Vacantes: ${convocatoria.occupiedVacancies}/${convocatoria.totalVacancies}",
-                color = TextSecondary,
+                text = bvText("Vacantes: ${convocatoria.occupiedVacancies}/${convocatoria.totalVacancies}"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -136,13 +134,13 @@ fun ConvocatoriaCard(
                 onClick = onClick,
                 modifier = Modifier.align(Alignment.End),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = SecondaryOrange,
-                    contentColor = BackgroundWhite
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.surface
                 ),
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
-                    text = "Ver detalle",
+                    text = bvText("Ver detalle"),
                     fontWeight = FontWeight.SemiBold
 
                 )

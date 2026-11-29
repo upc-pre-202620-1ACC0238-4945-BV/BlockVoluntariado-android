@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.participationTracking.presentation.activities
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,7 +81,7 @@ fun MisActividadesScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Actividades y Asistencia",
+                        text = bvText("Actividades y Asistencia"),
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp
                     )
@@ -107,22 +109,22 @@ fun MisActividadesScreen(
                 FilterChip(
                     selected = uiState.selectedFilter == null,
                     onClick = { viewModel.setFilter(null) },
-                    label = { Text("Todas") }
+                    label = { Text(bvText("Todas")) }
                 )
                 FilterChip(
                     selected = uiState.selectedFilter == EstadoActividad.PLANIFICADA,
                     onClick = { viewModel.setFilter(EstadoActividad.PLANIFICADA) },
-                    label = { Text("Planificadas") }
+                    label = { Text(bvText("Planificadas")) }
                 )
                 FilterChip(
                     selected = uiState.selectedFilter == EstadoActividad.EN_CURSO,
                     onClick = { viewModel.setFilter(EstadoActividad.EN_CURSO) },
-                    label = { Text("En Curso") }
+                    label = { Text(bvText("En Curso")) }
                 )
                 FilterChip(
                     selected = uiState.selectedFilter == EstadoActividad.COMPLETADA,
                     onClick = { viewModel.setFilter(EstadoActividad.COMPLETADA) },
-                    label = { Text("Completadas") }
+                    label = { Text(bvText("Completadas")) }
                 )
             }
 
@@ -146,7 +148,7 @@ fun MisActividadesScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No tienes actividades registradas en esta categoría.",
+                            text = bvText("No tienes actividades registradas en esta categoría."),
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -244,7 +246,7 @@ fun ActividadCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "${actividad.asistencias.size} voluntarios inscritos",
+                    text = bvText("${actividad.asistencias.size} voluntarios inscritos"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -273,10 +275,10 @@ fun ActividadCard(
 @Composable
 fun ActividadStatusBadge(status: EstadoActividad) {
     val (backgroundColor, textColor) = when (status) {
-        EstadoActividad.PLANIFICADA -> Color(0xFFE3F2FD) to Color(0xFF1565C0)
-        EstadoActividad.EN_CURSO -> Color(0xFFFFF3E0) to Color(0xFFE65100)
-        EstadoActividad.COMPLETADA -> Color(0xFFE8F5E9) to Color(0xFF2E7D32)
-        EstadoActividad.CANCELADA -> Color(0xFFFFEBEE) to Color(0xFFC62828)
+        EstadoActividad.PLANIFICADA -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        EstadoActividad.EN_CURSO -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        EstadoActividad.COMPLETADA -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+        EstadoActividad.CANCELADA -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
     }
 
     Surface(
@@ -284,7 +286,7 @@ fun ActividadStatusBadge(status: EstadoActividad) {
         shape = RoundedCornerShape(8.dp)
     ) {
         Text(
-            text = status.displayName,
+            text = bvText(status.displayName),
             color = textColor,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,

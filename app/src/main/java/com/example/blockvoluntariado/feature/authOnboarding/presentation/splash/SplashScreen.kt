@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.authOnboarding.presentation.splash
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -25,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.example.blockvoluntariado.core.ui.theme.LocalAppearanceState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,8 +57,8 @@ fun SplashScreen(
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        MaterialTheme.colorScheme.primary,
-                        MaterialTheme.colorScheme.primaryContainer
+                        if (LocalAppearanceState.current.darkMode) Color(0xFF113A79) else MaterialTheme.colorScheme.primary,
+                        if (LocalAppearanceState.current.darkMode) Color(0xFF214D83) else MaterialTheme.colorScheme.primaryContainer
                     )
                 )
             ),
@@ -101,7 +104,7 @@ fun SplashScreen(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "Conectando Jóvenes con Impacto Social",
+                text = bvText("Conectando Jóvenes con Impacto Social"),
                 fontSize = 14.sp,
                 color = Color.White.copy(alpha = 0.85f),
                 fontWeight = FontWeight.Medium

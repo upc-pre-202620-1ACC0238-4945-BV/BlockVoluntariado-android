@@ -1,6 +1,8 @@
 
 package com.example.blockvoluntariado.feature.volunteerProfile.presentation
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,14 +39,22 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-private val PreferenceBlue = Color(0xFF014F92)
-private val PreferenceOrange = Color(0xFFFE6802)
-private val PreferenceBackground = Color(0xFFF5F7FA)
-private val PreferenceBorder = Color(0xFFD9E1E8)
-private val PreferenceText = Color(0xFF17202A)
-private val PreferenceSecondaryText = Color(0xFF667085)
-private val PreferenceSuccess = Color(0xFF16A34A)
-private val PreferenceError = Color(0xFFDC2626)
+private val PreferenceBlue: Color
+    @Composable get() = MaterialTheme.colorScheme.secondary
+private val PreferenceOrange: Color
+    @Composable get() = MaterialTheme.colorScheme.primary
+private val PreferenceBackground: Color
+    @Composable get() = MaterialTheme.colorScheme.background
+private val PreferenceBorder: Color
+    @Composable get() = MaterialTheme.colorScheme.outlineVariant
+private val PreferenceText: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurface
+private val PreferenceSecondaryText: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+private val PreferenceSuccess: Color
+    @Composable get() = MaterialTheme.colorScheme.tertiary
+private val PreferenceError: Color
+    @Composable get() = MaterialTheme.colorScheme.error
 
 @Composable
 fun DetailPreference(
@@ -92,14 +102,14 @@ fun DetailPreference(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = "Mis preferencias",
+                text = bvText("Mis preferencias"),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = PreferenceBlue
             )
 
             Text(
-                text = "Personaliza tu experiencia de voluntariado.",
+                text = bvText("Personaliza tu experiencia de voluntariado."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = PreferenceSecondaryText
             )
@@ -110,7 +120,7 @@ fun DetailPreference(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = MaterialTheme.colorScheme.surface
             ),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
@@ -127,7 +137,7 @@ fun DetailPreference(
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 Text(
-                    text = "Información de preferencias",
+                    text = bvText("Información de preferencias"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = PreferenceBlue
@@ -138,7 +148,7 @@ fun DetailPreference(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Causas de interés",
+                        text = bvText("Causas de interés"),
                         style = MaterialTheme.typography.labelLarge,
                         color = PreferenceText,
                         fontWeight = FontWeight.SemiBold
@@ -149,10 +159,10 @@ fun DetailPreference(
                         onValueChange = { causes = it },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
-                            Text("Educación, medio ambiente...")
+                            Text(bvText("Educación, medio ambiente..."))
                         },
                         supportingText = {
-                            Text("Separa las causas mediante comas.")
+                            Text(bvText("Separa las causas mediante comas."))
                         },
                         minLines = 2,
                         shape = RoundedCornerShape(10.dp),
@@ -165,7 +175,7 @@ fun DetailPreference(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Disponibilidad",
+                        text = bvText("Disponibilidad"),
                         style = MaterialTheme.typography.labelLarge,
                         color = PreferenceText,
                         fontWeight = FontWeight.SemiBold
@@ -176,7 +186,7 @@ fun DetailPreference(
                         onValueChange = { availability = it },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
-                            Text("Ej. fines de semana")
+                            Text(bvText("Ej. fines de semana"))
                         },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
@@ -189,7 +199,7 @@ fun DetailPreference(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Modalidad preferida",
+                        text = bvText("Modalidad preferida"),
                         style = MaterialTheme.typography.labelLarge,
                         color = PreferenceText,
                         fontWeight = FontWeight.SemiBold
@@ -200,7 +210,7 @@ fun DetailPreference(
                         onValueChange = { modality = it },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
-                            Text("Presencial, virtual o híbrida")
+                            Text(bvText("Presencial, virtual o híbrida"))
                         },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
@@ -214,7 +224,7 @@ fun DetailPreference(
         state.errorMessage?.let { message ->
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFFEF2F2)
+                    containerColor = MaterialTheme.colorScheme.errorContainer
                 ),
                 shape = RoundedCornerShape(10.dp)
             ) {
@@ -230,7 +240,7 @@ fun DetailPreference(
         state.successMessage?.let { message ->
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFF0FDF4)
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer
                 ),
                 shape = RoundedCornerShape(10.dp)
             ) {
@@ -255,7 +265,7 @@ fun DetailPreference(
                 enabled = !state.isSaving
             ) {
                 Text(
-                    text = "Cancelar",
+                    text = bvText("Cancelar"),
                     color = PreferenceBlue,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -275,7 +285,7 @@ fun DetailPreference(
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PreferenceOrange,
-                    contentColor = Color.White,
+                    contentColor = MaterialTheme.colorScheme.surface,
                     disabledContainerColor = PreferenceOrange.copy(
                         alpha = 0.5f
                     )
@@ -284,12 +294,12 @@ fun DetailPreference(
                 if (state.isSaving) {
                     CircularProgressIndicator(
                         modifier = Modifier.height(20.dp),
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.surface,
                         strokeWidth = 2.dp
                     )
                 } else {
                     Text(
-                        text = "Guardar cambios",
+                        text = bvText("Guardar cambios"),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -309,8 +319,8 @@ private fun preferenceFieldColors() =
         cursorColor = PreferenceBlue,
         focusedTextColor = PreferenceText,
         unfocusedTextColor = PreferenceText,
-        focusedContainerColor = Color.White,
-        unfocusedContainerColor = Color.White,
+        focusedContainerColor = MaterialTheme.colorScheme.surface,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
         focusedPlaceholderColor = PreferenceSecondaryText,
         unfocusedPlaceholderColor = PreferenceSecondaryText
     )

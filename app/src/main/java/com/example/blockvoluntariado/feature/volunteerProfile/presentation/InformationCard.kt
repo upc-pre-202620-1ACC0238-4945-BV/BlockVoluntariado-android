@@ -1,6 +1,8 @@
 
 package com.example.blockvoluntariado.feature.volunteerProfile.presentation
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,10 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private val ProfilePrimaryBlue = Color(0xFF014F92)
-private val ProfileBackgroundWhite = Color(0xFFFFFFFF)
-private val ProfileBorderColor = Color(0xFFD9E1E8)
-private val ProfileTextColor = Color(0xFF17202A)
 
 @Composable
 fun InformationCard(
@@ -36,13 +34,13 @@ fun InformationCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = ProfileBackgroundWhite
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         border = BorderStroke(
             width = 1.dp,
-            color = ProfileBorderColor
+            color = MaterialTheme.colorScheme.outlineVariant
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
@@ -62,7 +60,7 @@ fun InformationCard(
                     text = title,
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ProfileTextColor,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -73,8 +71,8 @@ fun InformationCard(
                         onClick = onEdit
                     ) {
                         Text(
-                            text = "Editar",
-                            color = ProfilePrimaryBlue,
+                            text = bvText("Editar"),
+                            color = MaterialTheme.colorScheme.secondary,
                             fontWeight = FontWeight.SemiBold
                         )
                     }

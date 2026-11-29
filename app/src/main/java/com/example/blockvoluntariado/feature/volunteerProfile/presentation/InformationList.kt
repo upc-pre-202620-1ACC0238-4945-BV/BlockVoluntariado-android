@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.volunteerProfile.presentation
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.blockvoluntariado.core.ui.theme.bvText
 import com.example.blockvoluntariado.feature.volunteerProfile.domain.Volunteer
 import com.example.blockvoluntariado.feature.volunteerProfile.domain.valueObjects.VolunteerPreferences
 
@@ -27,46 +30,46 @@ fun InformationList(
         modifier = modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Mi información", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(bvText("Mi información"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
 
-        InformationCard(title = "Información del perfil", onEdit = onEditProfile) {
+        InformationCard(title = bvText("Información del perfil"), onEdit = onEditProfile) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                InformationRow("Nombre", "${volunteer.name.firstName} ${volunteer.name.lastName}")
+                InformationRow(bvText("Nombre"), "${volunteer.name.firstName} ${volunteer.name.lastName}")
                 InformationRow("DNI", volunteer.dniDocument)
-                InformationRow("Universidad", volunteer.universityName)
-                InformationRow("Código de estudiante", volunteer.studentCode)
-                InformationRow("Teléfono", volunteer.phoneNumber)
+                InformationRow(bvText("Universidad"), volunteer.universityName)
+                InformationRow(bvText("Código de estudiante"), volunteer.studentCode)
+                InformationRow(bvText("Teléfono"), volunteer.phoneNumber)
             }
         }
 
-        InformationCard(title = "Preferencias de voluntariado", onEdit = onEditPreferences) {
+        InformationCard(title = bvText("Preferencias de voluntariado"), onEdit = onEditPreferences) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                InformationRow("Causas", preferences.causes.ifEmpty { listOf("Sin preferencias") }.joinToString(", "))
-                InformationRow("Disponibilidad", preferences.availability.ifBlank { "No especificada" })
-                InformationRow("Modalidad", preferences.preferredModality.ifBlank { "No especificada" })
+                InformationRow(bvText("Causas"), preferences.causes.ifEmpty { listOf(bvText("Sin preferencias")) }.joinToString(", "))
+                InformationRow(bvText("Disponibilidad"), preferences.availability.ifBlank { bvText("No especificada") })
+                InformationRow(bvText("Modalidad"), preferences.preferredModality.ifBlank { bvText("No especificada") })
             }
         }
 
-        InformationCard(title = "Mi experiencia y Logros") {
+        InformationCard(title = bvText("Mi experiencia y Logros")) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                InformationRow("Horas acumuladas", "${volunteer.accumulatedHours} horas")
+                InformationRow(bvText("Horas acumuladas"), "${volunteer.accumulatedHours} horas")
                 androidx.compose.material3.Button(
                     onClick = onNavigateToCertificates,
                     modifier = Modifier.fillMaxWidth(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
                 ) {
-                    Text("Ver Diplomas y Logros Blockchain")
+                    Text(bvText("Ver Diplomas y Logros Blockchain"))
                 }
             }
         }
 
-        InformationCard(title = "Comunicaciones y Notificaciones") {
+        InformationCard(title = bvText("Comunicaciones y Notificaciones")) {
             androidx.compose.material3.OutlinedButton(
                 onClick = onNavigateToNotifications,
                 modifier = Modifier.fillMaxWidth(),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
             ) {
-                Text("Bandeja de Notificaciones y Alertas")
+                Text(bvText("Bandeja de Notificaciones y Alertas"))
             }
         }
     }

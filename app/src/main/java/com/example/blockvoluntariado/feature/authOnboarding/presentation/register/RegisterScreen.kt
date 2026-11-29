@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.authOnboarding.presentation.register
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import com.example.blockvoluntariado.core.ui.theme.AppearanceControls
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +50,15 @@ fun RegisterScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Scaffold { innerPadding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.End
+            ) { AppearanceControls() }
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -58,14 +69,14 @@ fun RegisterScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Crear Cuenta",
+                text = bvText("Crear Cuenta"),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = "Únete a la red universitaria de voluntariado de mayor impacto",
+                text = bvText("Únete a la red universitaria de voluntariado de mayor impacto"),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -82,14 +93,14 @@ fun RegisterScreen(
                 FilterChip(
                     selected = uiState.selectedRole == "ROLE_STUDENT",
                     onClick = { viewModel.onRoleSelected("ROLE_STUDENT") },
-                    label = { Text("Estudiante") },
+                    label = { Text(bvText("Estudiante")) },
                     modifier = Modifier.weight(1f)
                 )
 
                 FilterChip(
                     selected = uiState.selectedRole == "ROLE_ORGANIZATION",
                     onClick = { viewModel.onRoleSelected("ROLE_ORGANIZATION") },
-                    label = { Text("Organización / ONG") },
+                    label = { Text(bvText("Organización / ONG")) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -142,7 +153,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = uiState.password,
                 onValueChange = viewModel::onPasswordChange,
-                label = { Text("Contraseña") },
+                label = { Text(bvText("Contraseña")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
@@ -166,7 +177,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = uiState.confirmPassword,
                 onValueChange = viewModel::onConfirmPasswordChange,
-                label = { Text("Confirmar Contraseña") },
+                label = { Text(bvText("Confirmar Contraseña")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
@@ -193,7 +204,7 @@ fun RegisterScreen(
                     )
                 } else {
                     Text(
-                        text = "Registrarme",
+                        text = bvText("Registrarme"),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -208,12 +219,12 @@ fun RegisterScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "¿Ya tienes una cuenta? ",
+                    text = bvText("¿Ya tienes una cuenta? "),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "Inicia sesión",
+                    text = bvText("Inicia sesión"),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,

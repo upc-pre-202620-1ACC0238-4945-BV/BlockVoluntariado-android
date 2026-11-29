@@ -1,6 +1,8 @@
 
 package com.example.blockvoluntariado.feature.discoveryVolunteering.presentation
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,14 +50,22 @@ import com.example.blockvoluntariado.core.ui.person
 import com.example.blockvoluntariado.core.ui.west
 import com.example.blockvoluntariado.feature.discoveryVolunteering.domain.valueObjects.EstadoConvocatoria
 
-private val DetailBlue = Color(0xFF014F92)
-private val DetailOrange = Color(0xFFFE6802)
-private val DetailBackground = Color(0xFFF5F7FA)
-private val DetailText = Color(0xFF17202A)
-private val DetailSecondary = Color(0xFF667085)
-private val DetailBorder = Color(0xFFE5EAF0)
-private val DetailGreen = Color(0xFF218653)
-private val DetailRed = Color(0xFFB42318)
+private val DetailBlue: Color
+    @Composable get() = MaterialTheme.colorScheme.secondary
+private val DetailOrange: Color
+    @Composable get() = MaterialTheme.colorScheme.primary
+private val DetailBackground: Color
+    @Composable get() = MaterialTheme.colorScheme.background
+private val DetailText: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurface
+private val DetailSecondary: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+private val DetailBorder: Color
+    @Composable get() = MaterialTheme.colorScheme.outlineVariant
+private val DetailGreen: Color
+    @Composable get() = MaterialTheme.colorScheme.tertiary
+private val DetailRed: Color
+    @Composable get() = MaterialTheme.colorScheme.error
 
 @Composable
 fun ConvocatoriaDetailScreen(
@@ -87,7 +97,7 @@ fun ConvocatoriaDetailScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -114,7 +124,7 @@ fun ConvocatoriaDetailScreen(
 
                 Column {
                     Text(
-                        text = "DETALLES",
+                        text = bvText("DETALLES"),
                         color = DetailOrange,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -122,7 +132,7 @@ fun ConvocatoriaDetailScreen(
                     )
 
                     Text(
-                        text = "Convocatoria",
+                        text = bvText("Convocatoria"),
                         color = DetailBlue,
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold
@@ -144,7 +154,7 @@ fun ConvocatoriaDetailScreen(
                             )
                             Spacer(Modifier.height(12.dp))
                             Text(
-                                text = "Cargando convocatoria...",
+                                text = bvText("Cargando convocatoria..."),
                                 color = DetailSecondary
                             )
                         }
@@ -166,7 +176,7 @@ fun ConvocatoriaDetailScreen(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = Color.White
+                                containerColor = MaterialTheme.colorScheme.surface
                             ),
                             elevation = CardDefaults.cardElevation(
                                 defaultElevation = 2.dp
@@ -224,13 +234,13 @@ fun ConvocatoriaDetailScreen(
 
                                         Column {
                                             Text(
-                                                text = "Participación voluntaria",
+                                                text = bvText("Participación voluntaria"),
                                                 color = DetailBlue,
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 14.sp
                                             )
                                             Text(
-                                                text = "Contribuye y genera un impacto positivo",
+                                                text = bvText("Contribuye y genera un impacto positivo"),
                                                 color = DetailSecondary,
                                                 fontSize = 12.sp
                                             )
@@ -367,7 +377,7 @@ fun ConvocatoriaDetailScreen(
                             Spacer(Modifier.height(12.dp))
 
                             Text(
-                                text = "Las vacantes disponibles se calculan restando las ocupadas del total.",
+                                text = bvText("Las vacantes disponibles se calculan restando las ocupadas del total."),
                                 color = DetailSecondary,
                                 fontSize = 12.sp,
                                 lineHeight = 18.sp
@@ -387,7 +397,7 @@ fun ConvocatoriaDetailScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
-                                        text = "✓ ¡Ya te has postulado a esta convocatoria!",
+                                        text = bvText("✓ ¡Ya te has postulado a esta convocatoria!"),
                                         fontWeight = FontWeight.Bold,
                                         color = DetailGreen,
                                         fontSize = 15.sp
@@ -399,7 +409,7 @@ fun ConvocatoriaDetailScreen(
                                             colors = ButtonDefaults.buttonColors(containerColor = DetailGreen),
                                             shape = RoundedCornerShape(12.dp)
                                         ) {
-                                            Text("Ver Mis Postulaciones")
+                                            Text(bvText("Ver Mis Postulaciones"))
                                         }
                                     }
                                 }
@@ -416,10 +426,10 @@ fun ConvocatoriaDetailScreen(
                                 )
                             ) {
                                 Text(
-                                    text = "Postularme a esta convocatoria",
+                                    text = bvText("Postularme a esta convocatoria"),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.surface
                                 )
                             }
                         }
@@ -509,7 +519,7 @@ private fun DetailSection(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 1.dp
@@ -667,7 +677,7 @@ private fun MessageState(
             ),
             shape = RoundedCornerShape(10.dp)
         ) {
-            Text("Intentar nuevamente")
+            Text(bvText("Intentar nuevamente"))
         }
     }
 }
