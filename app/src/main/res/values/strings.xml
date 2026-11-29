@@ -1,3 +1,25 @@
 <resources>
     <string name="app_name">BlockVoluntariado</string>
+    <string name="action_theme">Cambiar entre modo claro y oscuro</string>
+    <string name="action_language">Cambiar idioma</string>
+    <string name="action_music">Reproducir o pausar música</string>
+    <string name="nav_explore">Explorar</string>
+    <string name="nav_applications">Postulaciones</string>
+    <string name="nav_activities">Actividades</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="auth_login">Iniciar sesión</string>
+    <string name="auth_register">Crear cuenta</string>
+    <string name="auth_recovery">Recuperar contraseña</string>
+    <string name="action_logout">Cerrar sesión</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_next">Siguiente</string>
+    <string name="action_skip">Saltar</string>
+    <string name="action_save">Guardar cambios</string>
+    <string name="action_details">Ver detalles</string>
+    <string name="appearance_dark">Modo oscuro</string>
+    <string name="appearance_light">Modo claro</string>
+    <string name="language_es">Español</string>
+    <string name="language_en">Inglés</string>
+    <string name="brand_tagline">Tu talento transforma comunidades</string>
 </resources>
