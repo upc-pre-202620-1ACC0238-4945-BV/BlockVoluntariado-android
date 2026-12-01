@@ -13,6 +13,9 @@ data class DigitalCertificateDto(
     @SerializedName("volunteerId") val volunteerId: Long,
     @SerializedName("convocatoriaId") val convocatoriaId: Long,
     @SerializedName("verificationHash") val verificationHash: String,
+    @SerializedName("issuerSignature") val issuerSignature: String? = null,
+    @SerializedName("integrityVerified") val integrityVerified: Boolean = true,
+    @SerializedName("verificationMethod") val verificationMethod: String? = null,
     @SerializedName("accreditedHours") val accreditedHours: Int,
     @SerializedName("pdfDownloadUrl") val pdfDownloadUrl: String? = null,
     @SerializedName("issuedAt") val issuedAt: String? = null
@@ -26,9 +29,11 @@ data class DigitalCertificateDto(
             accreditedHours = accreditedHours,
             pdfDownloadUrl = pdfDownloadUrl,
             issuedAt = issuedAt ?: "2026-10-01",
-            convocatoriaTitle = "Voluntariado Social Universitario #$convocatoriaId",
-            organizationName = "Alianza BlockVoluntariado",
-            isBlockchainVerified = verificationHash.isNotBlank()
+            convocatoriaTitle = "Volunteering Opportunity #$convocatoriaId",
+            organizationName = "BlockVoluntariado",
+            isBlockchainVerified = integrityVerified && verificationHash.isNotBlank(),
+            issuerSignature = issuerSignature,
+            verificationMethod = verificationMethod ?: "SHA-256 + Server HMAC-SHA256"
         )
     }
 }

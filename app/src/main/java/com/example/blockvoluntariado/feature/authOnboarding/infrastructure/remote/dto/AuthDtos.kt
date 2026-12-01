@@ -20,7 +20,8 @@ data class AuthenticatedUserResponseDto(
     @SerializedName("id") val id: Long,
     @SerializedName("username") val username: String,
     @SerializedName("token") val token: String,
-    @SerializedName("roles") val roles: List<String>? = listOf("ROLE_STUDENT")
+    @SerializedName("roles") val roles: List<String>? = listOf("ROLE_STUDENT"),
+    @SerializedName("volunteerId") val volunteerId: Long? = null
 )
 
 data class UserResponseDto(

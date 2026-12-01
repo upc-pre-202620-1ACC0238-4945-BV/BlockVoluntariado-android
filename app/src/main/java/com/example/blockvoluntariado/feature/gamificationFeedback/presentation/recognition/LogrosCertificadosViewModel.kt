@@ -40,7 +40,9 @@ class LogrosCertificadosViewModel @Inject constructor(
     fun loadData() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            val volunteerId = tokenManager.userIdFlow.first() ?: 1L
+            val volunteerId = tokenManager.volunteerIdFlow.first()
+                ?: tokenManager.userIdFlow.first()
+                ?: 1L
 
             val profileResult = getGamificationProfileUseCase(volunteerId)
             val certsResult = getCertificatesByVolunteerUseCase(volunteerId)
@@ -74,7 +76,11 @@ class LogrosCertificadosViewModel @Inject constructor(
                             isVerifying = false,
                             verifiedCertificate = cert,
                             selectedCertificate = cert,
-                            statusMessage = "¡Certificado auténtico verificado en Blockchain!"
+                            statusMessage = if (cert.isBlockchainVerified) {
+                                "Certificate integrity verified (SHA-256 + HMAC-SHA256)"
+                            } else {
+                                "Certificate found in registry (signature pending)"
+                            }
                         )
                     }
                 }

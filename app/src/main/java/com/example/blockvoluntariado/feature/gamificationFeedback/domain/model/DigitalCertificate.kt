@@ -8,7 +8,9 @@ data class DigitalCertificate(
     val accreditedHours: Int,
     val pdfDownloadUrl: String?,
     val issuedAt: String,
-    val convocatoriaTitle: String = "Voluntariado Universitario",
-    val organizationName: String = "Organización Acreditada",
-    val isBlockchainVerified: Boolean = true
+    val convocatoriaTitle: String = "University Social Volunteering",
+    val organizationName: String = "BlockVoluntariado Partner",
+    val isBlockchainVerified: Boolean = true,
+    val issuerSignature: String? = null,
+    val verificationMethod: String = "SHA-256 + Server HMAC-SHA256"
 )

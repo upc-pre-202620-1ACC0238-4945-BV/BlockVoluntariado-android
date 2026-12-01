@@ -1,9 +1,9 @@
 package com.example.blockvoluntariado.feature.volunteerProfile.infrastructure.Remote.Request
 
-import com.example.blockvoluntariado.feature.volunteerProfile.infrastructure.Remote.ValueObjects.VolunteerPreferencesDto
+import com.google.gson.annotations.SerializedName
 
 data class UpdateVolunteerPreferencesRequestDto(
-
-    val preferences: VolunteerPreferencesDto
-
+    @SerializedName("causes") val causes: List<String>,
+    @SerializedName("availability") val availability: String,
+    @SerializedName("preferredModality") val preferredModality: String
 )
