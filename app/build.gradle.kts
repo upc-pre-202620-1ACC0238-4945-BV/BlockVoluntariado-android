@@ -24,7 +24,7 @@ android {
         // Render backend URL can be passed via -PAPI_BASE_URL=... or API_BASE_URL env var
         val apiBaseUrl = (project.findProperty("API_BASE_URL") as String?)
             ?: System.getenv("API_BASE_URL")
-            ?: "https://YOUR_RENDER_SERVICE.onrender.com/api/"
+            ?: "https://blockvoluntariado-api.onrender.com/api/"
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 

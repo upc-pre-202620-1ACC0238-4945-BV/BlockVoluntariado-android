@@ -5,7 +5,8 @@ on:
     inputs:
       api_base_url:
         description: "Render backend base URL (must end with /api/)"
-        required: true
+        required: false
+        default: "https://blockvoluntariado-api.onrender.com/api/"
         type: string
       release_notes:
         description: "Release notes for testers"
