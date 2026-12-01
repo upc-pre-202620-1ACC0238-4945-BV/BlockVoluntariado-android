@@ -7,6 +7,7 @@ import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.V
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.repository.GamificationRepository
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.GamificationService
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.CreateEvaluacionRequestDto
+import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.IssueCertificateRequestDto
 import javax.inject.Inject
 
 class GamificationRepositoryImpl @Inject constructor(
@@ -91,6 +92,25 @@ class GamificationRepositoryImpl @Inject constructor(
         return try {
             val dtoList = service.getReviewsByTarget(targetId)
             Result.success(dtoList.map { it.toDomain() })
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun issueCertificate(
+        volunteerId: Long,
+        convocatoriaId: Long,
+        accreditedHours: Int
+    ): Result<DigitalCertificate> {
+        return try {
+            val dto = service.issueCertificate(
+                volunteerId = volunteerId,
+                request = IssueCertificateRequestDto(
+                    convocatoriaId = convocatoriaId,
+                    accreditedHours = accreditedHours
+                )
+            )
+            Result.success(dto.toDomain())
         } catch (e: Exception) {
             Result.failure(e)
         }

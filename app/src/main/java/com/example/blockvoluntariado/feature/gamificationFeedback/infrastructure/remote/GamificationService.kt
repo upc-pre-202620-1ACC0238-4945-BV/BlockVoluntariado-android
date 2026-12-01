@@ -4,6 +4,7 @@ import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.DigitalCertificateDto
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.EvaluacionDto
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.GamificationProfileDto
+import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.IssueCertificateRequestDto
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.VolunteerHistoryItemDto
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -16,6 +17,12 @@ interface GamificationService {
     suspend fun getCertificatesByVolunteer(
         @Path("volunteerId") volunteerId: Long
     ): List<DigitalCertificateDto>
+
+    @POST("v1/volunteers/{volunteerId}/certificados")
+    suspend fun issueCertificate(
+        @Path("volunteerId") volunteerId: Long,
+        @Body request: IssueCertificateRequestDto
+    ): DigitalCertificateDto
 
     @GET("v1/certificados/verificar/{verificationHash}")
     suspend fun verifyCertificate(

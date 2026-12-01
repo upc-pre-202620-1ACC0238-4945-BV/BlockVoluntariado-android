@@ -7,6 +7,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.example.blockvoluntariado.feature.discoveryVolunteering.presentation.ConvocatoriaDetailScreen
 import com.example.blockvoluntariado.feature.discoveryVolunteering.presentation.HomeScreen
+import com.example.blockvoluntariado.feature.discoveryVolunteering.presentation.ManageProjectScreen
+import com.example.blockvoluntariado.feature.discoveryVolunteering.presentation.MyProjectsScreen
+import com.example.blockvoluntariado.feature.participationTracking.navigation.AttendanceRoute
 
 fun NavGraphBuilder.discoveryNavGraph(navController: NavController) {
 
@@ -18,6 +21,24 @@ fun NavGraphBuilder.discoveryNavGraph(navController: NavController) {
         )
     }
 
+    composable<MyProjectsRoute> {
+        MyProjectsScreen(
+            onNavigateToManage = { convocatoriaId ->
+                navController.navigate(ManageProjectRoute(convocatoriaId))
+            }
+        )
+    }
+
+    composable<ManageProjectRoute> { backStackEntry ->
+        val route: ManageProjectRoute = backStackEntry.toRoute()
+        ManageProjectScreen(
+            convocatoriaId = route.convocatoriaId,
+            onBack = { navController.popBackStack() },
+            onNavigateToAttendance = { actividadId ->
+                navController.navigate(AttendanceRoute(actividadId))
+            }
+        )
+    }
 
     composable<DetailRoute> { backStackEntry ->
         val detailRoute: DetailRoute = backStackEntry.toRoute()
@@ -25,6 +46,7 @@ fun NavGraphBuilder.discoveryNavGraph(navController: NavController) {
         ConvocatoriaDetailScreen(
             convocatoriaId = detailRoute.id,
             onBack = { navController.popBackStack() },
+            postActionViewModel = postActionViewModel,
             onPostular = { id, motivation, onDone, onError ->
                 postActionViewModel.apply(id.toLong(), motivation, onDone, onError)
             },

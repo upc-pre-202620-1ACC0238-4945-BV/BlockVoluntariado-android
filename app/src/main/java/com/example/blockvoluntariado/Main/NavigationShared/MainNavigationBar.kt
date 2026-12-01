@@ -14,12 +14,16 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.blockvoluntariado.core.ui.theme.bvText
 
 @Composable
-fun MainNavigationBar(navController: NavController) {
+fun MainNavigationBar(
+    navController: NavController,
+    isOrganization: Boolean = false
+) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val navItems = NavigationItem.forRole(isOrganization)
 
     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-        NavigationItem.entries.forEach { item ->
+        navItems.forEach { item ->
             val selected = currentDestination?.route?.contains(item.route::class.simpleName ?: "") == true
             NavigationBarItem(
                 selected = selected,

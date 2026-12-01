@@ -20,12 +20,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -72,15 +74,19 @@ private val DetailRed: Color
 fun ConvocatoriaDetailScreen(
     convocatoriaId: Int,
     onBack: (() -> Unit)? = null,
+    postActionViewModel: com.example.blockvoluntariado.feature.application.presentation.my_applications.PostulacionActionViewModel = hiltViewModel(),
     onPostular: ((convocatoriaId: Int, motivation: String, onDone: () -> Unit, onError: (String) -> Unit) -> Unit)? = null,
     onNavigateToApplications: (() -> Unit)? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     LaunchedEffect(convocatoriaId) {
         viewModel.selectConvocatoriaById(convocatoriaId)
+        postActionViewModel.loadContext(convocatoriaId.toLong())
     }
 
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val isOrganization by postActionViewModel.isOrganization.collectAsStateWithLifecycle()
+    val existingStatus by postActionViewModel.existingStatus.collectAsStateWithLifecycle()
     var showApplyDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var isApplying by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var hasApplied by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -124,7 +130,7 @@ fun ConvocatoriaDetailScreen(
 
                 Spacer(Modifier.width(14.dp))
 
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = bvText("DETALLES"),
                         color = DetailOrange,
@@ -138,6 +144,17 @@ fun ConvocatoriaDetailScreen(
                         color = DetailBlue,
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold
+                    )
+                }
+
+                IconButton(onClick = {
+                    viewModel.selectConvocatoriaById(convocatoriaId)
+                    postActionViewModel.loadContext(convocatoriaId.toLong())
+                }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Refresh,
+                        contentDescription = bvText("Actualizar"),
+                        tint = DetailBlue
                     )
                 }
             }
@@ -388,7 +405,20 @@ fun ConvocatoriaDetailScreen(
 
                         Spacer(Modifier.height(16.dp))
 
-                        if (hasApplied) {
+                        if (isOrganization) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = DetailBlue.copy(alpha = 0.08f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = bvText("Vista de organización (solo lectura). Gestiona tus proyectos en la pestaña Mis Proyectos."),
+                                    color = DetailBlue,
+                                    fontSize = 13.sp,
+                                    modifier = Modifier.padding(14.dp)
+                                )
+                            }
+                        } else if (hasApplied || existingStatus != null) {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = DetailGreen.copy(alpha = 0.12f),
@@ -407,7 +437,10 @@ fun ConvocatoriaDetailScreen(
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Text(
-                                            text = bvText("¡Ya te has postulado a esta convocatoria!"),
+                                            text = bvText(
+                                                if (existingStatus != null) "¡Ya te has postulado! ($existingStatus)"
+                                                else "¡Ya te has postulado a esta convocatoria!"
+                                            ),
                                             fontWeight = FontWeight.Bold,
                                             color = DetailGreen,
                                             fontSize = 15.sp

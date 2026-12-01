@@ -13,4 +13,9 @@ interface GamificationRepository {
     suspend fun submitReviewVolunteer(volunteerId: Long, orgId: Long, score: Int, feedback: String?): Result<Evaluacion>
     suspend fun submitReviewOrganization(ongId: Long, volunteerId: Long, score: Int, feedback: String?): Result<Evaluacion>
     suspend fun getReviewsByTarget(targetId: Long): Result<List<Evaluacion>>
+    suspend fun issueCertificate(
+        volunteerId: Long,
+        convocatoriaId: Long,
+        accreditedHours: Int
+    ): Result<DigitalCertificate> = Result.failure(UnsupportedOperationException("Not implemented"))
 }

@@ -107,6 +107,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), OnNavigateToDetail: (
                     },
                     onToggleMapView = viewModel::toggleMapView,
                     onToggleFavorite = viewModel::toggleFavorite,
+                    onRefresh = viewModel::loadConvocatorias,
                     onOpenCreateDialog = { viewModel.setCreateDialogVisible(true) },
                     onConvocatoriaClick = { id -> OnNavigateToDetail(id) }
                 )

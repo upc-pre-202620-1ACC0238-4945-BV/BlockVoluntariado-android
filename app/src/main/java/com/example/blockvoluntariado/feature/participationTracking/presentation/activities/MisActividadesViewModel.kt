@@ -31,7 +31,9 @@ class MisActividadesViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             val userId = tokenManager.userIdFlow.first() ?: 1L
-            getMyScheduledActivitiesUseCase(userId)
+            val role = tokenManager.roleFlow.first()
+            val isOrganization = role.equals("ROLE_ORGANIZATION", ignoreCase = true)
+            getMyScheduledActivitiesUseCase(userId, isOrganization)
                 .onSuccess { list ->
                     _uiState.update { it.copy(isLoading = false, actividades = list) }
                 }

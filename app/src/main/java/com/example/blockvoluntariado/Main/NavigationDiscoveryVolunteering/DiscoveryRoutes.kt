@@ -7,4 +7,10 @@ import kotlinx.serialization.Serializable
 data object HomeRoute
 
 @Serializable
+data object MyProjectsRoute
+
+@Serializable
+data class ManageProjectRoute(val convocatoriaId: Int)
+
+@Serializable
 data class DetailRoute(val id: Int)

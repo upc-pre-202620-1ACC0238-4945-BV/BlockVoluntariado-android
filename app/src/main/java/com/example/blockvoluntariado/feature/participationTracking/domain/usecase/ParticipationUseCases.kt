@@ -8,8 +8,8 @@ import javax.inject.Inject
 class GetMyScheduledActivitiesUseCase @Inject constructor(
     private val repository: ParticipationRepository
 ) {
-    suspend operator fun invoke(volunteerId: Long): Result<List<Actividad>> {
-        return repository.getMyScheduledActivities(volunteerId)
+    suspend operator fun invoke(volunteerId: Long, isOrganization: Boolean = false): Result<List<Actividad>> {
+        return repository.getMyScheduledActivities(volunteerId, isOrganization)
     }
 }
 

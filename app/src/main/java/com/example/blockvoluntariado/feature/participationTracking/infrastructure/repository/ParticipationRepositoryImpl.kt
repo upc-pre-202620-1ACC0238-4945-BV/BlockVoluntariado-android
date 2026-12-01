@@ -5,8 +5,10 @@ import com.example.blockvoluntariado.feature.participationTracking.domain.model.
 import com.example.blockvoluntariado.feature.participationTracking.domain.model.AsistenciaParticipante
 import com.example.blockvoluntariado.feature.participationTracking.domain.repository.ParticipationRepository
 import com.example.blockvoluntariado.feature.participationTracking.infrastructure.remote.ParticipationService
+import com.example.blockvoluntariado.feature.participationTracking.infrastructure.remote.dto.CreateActividadRequestDto
 import com.example.blockvoluntariado.feature.participationTracking.infrastructure.remote.dto.RecordAttendanceItemDto
 import com.example.blockvoluntariado.feature.participationTracking.infrastructure.remote.dto.RecordBulkAttendanceRequestDto
+import retrofit2.HttpException
 import javax.inject.Inject
 
 class ParticipationRepositoryImpl @Inject constructor(
@@ -32,9 +34,48 @@ class ParticipationRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getMyScheduledActivities(volunteerId: Long): Result<List<Actividad>> {
+    override suspend fun getOrCreateActividadByConvocatoria(
+        convocatoriaId: Long,
+        titulo: String,
+        fechaActividad: String?
+    ): Result<Actividad> {
         return try {
-            val response = convocatoriaService.getConvocatorias()
+            val dto = service.getActividadByConvocatoria(convocatoriaId)
+            Result.success(dto.toDomain())
+        } catch (e: Exception) {
+            if (e is HttpException && e.code() == 404) {
+                try {
+                    val created = service.createActividad(
+                        CreateActividadRequestDto(
+                            convocatoriaId = convocatoriaId,
+                            titulo = titulo,
+                            fechaActividad = fechaActividad
+                        )
+                    )
+                    Result.success(created.toDomain())
+                } catch (createErr: Exception) {
+                    Result.failure(createErr)
+                }
+            } else {
+                Result.failure(e)
+            }
+        }
+    }
+
+    override suspend fun getMyScheduledActivities(volunteerId: Long): Result<List<Actividad>> {
+        return getMyScheduledActivities(volunteerId, isOrganization = false)
+    }
+
+    override suspend fun getMyScheduledActivities(
+        userId: Long,
+        isOrganization: Boolean
+    ): Result<List<Actividad>> {
+        return try {
+            val response = if (isOrganization) {
+                convocatoriaService.getConvocatoriasByOrganization(userId)
+            } else {
+                convocatoriaService.getConvocatorias()
+            }
             if (!response.isSuccessful) {
                 return Result.failure(Exception("No se pudieron cargar las actividades (${response.code()})"))
             }
@@ -42,14 +83,28 @@ class ParticipationRepositoryImpl @Inject constructor(
             val activities = mutableListOf<Actividad>()
             for (conv in convocatorias) {
                 try {
-                    val act = service.getActividadByConvocatoria(conv.id.toLong()).toDomain()
-                    activities.add(
-                        if (act.lugar == "Lugar asignado en campo" && conv.ubicacion?.district != null) {
-                            act.copy(lugar = listOfNotNull(conv.ubicacion.address, conv.ubicacion.district).filter { it.isNotBlank() }.joinToString(", "))
-                        } else {
-                            act
-                        }
-                    )
+                    val act = if (isOrganization) {
+                        getOrCreateActividadByConvocatoria(
+                            convocatoriaId = conv.id.toLong(),
+                            titulo = conv.title,
+                            fechaActividad = conv.horario?.startDate
+                        ).getOrNull()
+                    } else {
+                        service.getActividadByConvocatoria(conv.id.toLong()).toDomain()
+                    }
+                    if (act != null) {
+                        activities.add(
+                            if (act.lugar == "Lugar asignado en campo" && conv.ubicacion?.district != null) {
+                                act.copy(
+                                    lugar = listOfNotNull(conv.ubicacion.address, conv.ubicacion.district)
+                                        .filter { it.isNotBlank() }
+                                        .joinToString(", ")
+                                )
+                            } else {
+                                act
+                            }
+                        )
+                    }
                 } catch (_: Exception) {
                     // Convocatoria without an initialized activity yet is skipped cleanly.
                 }

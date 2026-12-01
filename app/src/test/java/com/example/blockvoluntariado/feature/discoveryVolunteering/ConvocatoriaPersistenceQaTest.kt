@@ -273,4 +273,72 @@ class ConvocatoriaPersistenceQaTest {
         assertTrue(notificationRepo.markAsRead(1L).isFailure)
         assertTrue(notificationRepo.updatePreferences(1L, true, true, true).isFailure)
     }
+
+    @Test
+    fun organizationProjectManagement_endpointsAndCertificateIssuanceWorkEndToEnd() = runBlocking {
+        val calls = mutableListOf<String>()
+        val dao = FakeConvocatoriaDao()
+        val retrofit = buildRetrofit { req ->
+            calls.add("${req.method} ${req.url.encodedPath}")
+            when {
+                req.method == "GET" && req.url.encodedPath.endsWith("/v1/convocatorias/organization/2") ->
+                    200 to """[{"id": 42, "organizationId": 2, "title": "Org Project", "description": "Desc", "causeType": "Environment", "totalVacancies": 15, "occupiedVacancies": 0, "status": "PUBLICADA"}]"""
+                req.method == "PUT" && req.url.encodedPath.endsWith("/v1/convocatorias/42") ->
+                    200 to """{"id": 42, "organizationId": 2, "title": "Org Project Updated", "description": "New", "causeType": "Environment", "totalVacancies": 20, "occupiedVacancies": 0, "status": "PUBLICADA"}"""
+                req.method == "PATCH" && req.url.encodedPath.endsWith("/v1/convocatorias/42/cerrar") ->
+                    200 to """{"id": 42, "organizationId": 2, "title": "Org Project Updated", "description": "New", "causeType": "Environment", "totalVacancies": 20, "occupiedVacancies": 0, "status": "CERRADA"}"""
+                req.method == "GET" && req.url.encodedPath.endsWith("/v1/convocatorias/42/postulantes") ->
+                    200 to """[{"id": 77, "convocatoriaId": 42, "volunteerId": 9, "status": "PENDIENTE"}]"""
+                req.method == "PATCH" && req.url.encodedPath.endsWith("/v1/postulaciones/77/aceptar") ->
+                    200 to """{"id": 77, "convocatoriaId": 42, "volunteerId": 9, "status": "ACEPTADA"}"""
+                req.method == "GET" && req.url.encodedPath.endsWith("/v1/actividades/convocatoria/42") ->
+                    404 to """{"message": "Not found"}"""
+                req.method == "POST" && req.url.encodedPath.endsWith("/v1/actividades") ->
+                    201 to """{"id": 12, "convocatoriaId": 42, "titulo": "Org Project Updated", "status": "PLANIFICADA", "fechaActividad": "2026-12-10", "asistencias": []}"""
+                req.method == "POST" && req.url.encodedPath.endsWith("/v1/volunteers/9/certificados") ->
+                    201 to """{"id": 88, "volunteerId": 9, "convocatoriaId": 42, "verificationHash": "abc123", "accreditedHours": 4}"""
+                else -> 404 to "{}"
+            }
+        }
+
+        val convRepo = ConvocatoriaRepositoryImpl(
+            service = retrofit.create(ConvocatoriaService::class.java),
+            convocatoriaDao = dao,
+            favoriteDao = FakeFavoriteDao()
+        )
+        val appRepo = ApplicationRepositoryImpl(retrofit.create(ApplicationService::class.java))
+        val partRepo = ParticipationRepositoryImpl(
+            service = retrofit.create(ParticipationService::class.java),
+            convocatoriaService = retrofit.create(ConvocatoriaService::class.java)
+        )
+        val gamRepo = GamificationRepositoryImpl(retrofit.create(GamificationService::class.java))
+
+        assertEquals(1, convRepo.getConvocatoriasByOrganization(2L).getOrThrow().size)
+        val updated = convRepo.updateConvocatoria(
+            id = 42,
+            title = "Org Project Updated",
+            description = "New",
+            causeType = "Environment",
+            totalVacancies = 20,
+            district = "Miraflores",
+            addressLine = "Av 1",
+            startDate = "2026-12-10",
+            startTime = "09:00",
+            endTime = "13:00",
+            latitude = null,
+            longitude = null
+        ).getOrThrow()
+        assertEquals("Org Project Updated", updated.title)
+        assertEquals(EstadoConvocatoria.CERRADA, convRepo.closeConvocatoria(42).getOrThrow().status)
+
+        val applicants = appRepo.getApplicantsByConvocatoria(42L).getOrThrow()
+        assertEquals(1, applicants.size)
+        assertEquals("ACEPTADA", appRepo.acceptApplication(77L).getOrThrow().status.name)
+
+        val act = partRepo.getOrCreateActividadByConvocatoria(42L, "Org Project Updated", "2026-12-10").getOrThrow()
+        assertEquals(12L, act.id)
+
+        val cert = gamRepo.issueCertificate(9L, 42L, 4).getOrThrow()
+        assertEquals("abc123", cert.verificationHash)
+    }
 }

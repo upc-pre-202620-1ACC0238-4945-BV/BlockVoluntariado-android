@@ -119,4 +119,89 @@ class ConvocatoriaRepositoryImpl @Inject constructor(
             Result.failure(e)
         }
     }
+
+    override suspend fun getConvocatoriasByOrganization(organizationId: Long): Result<List<Convocatoria>> {
+        return try {
+            val response = service.getConvocatoriasByOrganization(organizationId)
+            if (response.isSuccessful) {
+                val list = response.body().orEmpty().map { it.toDomain() }
+                if (list.isNotEmpty()) {
+                    convocatoriaDao.upsertConvocatorias(list.map { it.toEntity() })
+                }
+                Result.success(list)
+            } else {
+                Result.failure(Exception("Error HTTP: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun updateConvocatoria(
+        id: Int,
+        title: String,
+        description: String,
+        causeType: String,
+        totalVacancies: Int,
+        district: String,
+        addressLine: String,
+        startDate: String,
+        startTime: String,
+        endTime: String,
+        latitude: Double?,
+        longitude: Double?
+    ): Result<Convocatoria> {
+        return try {
+            val response = service.updateConvocatoria(
+                id = id,
+                request = CreateConvocatoriaRequestDto(
+                    title = title,
+                    description = description,
+                    causeType = causeType,
+                    totalVacancies = totalVacancies,
+                    horario = HorarioDto(startDate, startDate, startTime, endTime),
+                    ubicacion = UbicacionDto(addressLine, district, latitude, longitude)
+                )
+            )
+            if (response.isSuccessful && response.body() != null) {
+                val domain = response.body()!!.toDomain()
+                convocatoriaDao.upsertConvocatorias(listOf(domain.toEntity()))
+                Result.success(domain)
+            } else {
+                Result.failure(Exception("Error updating opportunity (${response.code()})"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun publishConvocatoria(id: Int): Result<Convocatoria> {
+        return try {
+            val response = service.publishConvocatoria(id)
+            if (response.isSuccessful && response.body() != null) {
+                val domain = response.body()!!.toDomain()
+                convocatoriaDao.upsertConvocatorias(listOf(domain.toEntity()))
+                Result.success(domain)
+            } else {
+                Result.failure(Exception("Error publishing opportunity (${response.code()})"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun closeConvocatoria(id: Int): Result<Convocatoria> {
+        return try {
+            val response = service.closeConvocatoria(id)
+            if (response.isSuccessful && response.body() != null) {
+                val domain = response.body()!!.toDomain()
+                convocatoriaDao.upsertConvocatorias(listOf(domain.toEntity()))
+                Result.success(domain)
+            } else {
+                Result.failure(Exception("Error closing opportunity (${response.code()})"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

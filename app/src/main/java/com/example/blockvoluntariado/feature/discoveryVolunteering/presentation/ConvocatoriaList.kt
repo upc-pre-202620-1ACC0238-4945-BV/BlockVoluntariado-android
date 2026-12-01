@@ -14,11 +14,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -50,6 +52,7 @@ fun ConvocatoriaList(
     onToggleNearMe: () -> Unit = {},
     onToggleMapView: () -> Unit = {},
     onToggleFavorite: (Int) -> Unit = {},
+    onRefresh: () -> Unit = {},
     onOpenCreateDialog: () -> Unit = {},
     onConvocatoriaClick: (Int) -> Unit
 ) {
@@ -90,6 +93,12 @@ fun ConvocatoriaList(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
+                    IconButton(onClick = onRefresh) {
+                        Icon(
+                            imageVector = Icons.Outlined.Refresh,
+                            contentDescription = bvText("Actualizar")
+                        )
+                    }
                     if (isOrganization) {
                         Button(
                             onClick = onOpenCreateDialog,

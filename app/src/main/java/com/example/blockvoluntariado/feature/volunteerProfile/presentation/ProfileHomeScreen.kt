@@ -2,15 +2,21 @@
 package com.example.blockvoluntariado.feature.volunteerProfile.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -36,6 +42,7 @@ fun ProfileHomeScreen(
     volunteerId: Int = 1,
     isOrganization: Boolean = false,
     organizationEmail: String = "",
+    onRefreshOrganization: (() -> Unit)? = null,
     viewModel: ProfileHomeViewModel = hiltViewModel(),
 
     onNavigateToProfileEdit: (Int) -> Unit,
@@ -115,6 +122,32 @@ fun ProfileHomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = bvText("Perfil"),
+                style = MaterialTheme.typography.titleMedium
+            )
+            IconButton(
+                onClick = {
+                    if (isOrganization) {
+                        onRefreshOrganization?.invoke()
+                    } else {
+                        viewModel.loadVolunteer(volunteerId)
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Refresh,
+                    contentDescription = bvText("Actualizar")
+                )
+            }
+        }
 
         // Contenido original del perfil
         Box(

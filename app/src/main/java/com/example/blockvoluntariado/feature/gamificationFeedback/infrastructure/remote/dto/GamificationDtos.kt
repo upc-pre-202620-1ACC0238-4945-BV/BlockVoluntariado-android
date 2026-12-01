@@ -128,3 +128,8 @@ data class CreateEvaluacionRequestDto(
     @SerializedName("score") val score: Int,
     @SerializedName("feedback") val feedback: String?
 )
+
+data class IssueCertificateRequestDto(
+    @SerializedName("convocatoriaId") val convocatoriaId: Long,
+    @SerializedName("accreditedHours") val accreditedHours: Int
+)

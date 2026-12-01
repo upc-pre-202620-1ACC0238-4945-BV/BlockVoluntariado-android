@@ -112,7 +112,8 @@ fun MainScreen(
         bottomBar = {
 
             MainNavigationBar(
-                navController = navController
+                navController = navController,
+                isOrganization = isOrganization
             )
         }
 
@@ -196,6 +197,7 @@ fun MainScreen(
 
                     isOrganization = isOrganization,
                     organizationEmail = currentUsername,
+                    onRefreshOrganization = { },
 
                     // Cerrar sesión
                     onLogout = {

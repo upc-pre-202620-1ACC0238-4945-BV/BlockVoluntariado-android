@@ -2,6 +2,7 @@ package com.example.blockvoluntariado.feature.participationTracking.infrastructu
 
 import com.example.blockvoluntariado.feature.participationTracking.infrastructure.remote.dto.ActividadDto
 import com.example.blockvoluntariado.feature.participationTracking.infrastructure.remote.dto.AttendanceRecordDto
+import com.example.blockvoluntariado.feature.participationTracking.infrastructure.remote.dto.CreateActividadRequestDto
 import com.example.blockvoluntariado.feature.participationTracking.infrastructure.remote.dto.RecordBulkAttendanceRequestDto
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -10,6 +11,11 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 
 interface ParticipationService {
+
+    @POST("v1/actividades")
+    suspend fun createActividad(
+        @Body request: CreateActividadRequestDto
+    ): ActividadDto
 
     @GET("v1/actividades/{id}")
     suspend fun getActividadById(

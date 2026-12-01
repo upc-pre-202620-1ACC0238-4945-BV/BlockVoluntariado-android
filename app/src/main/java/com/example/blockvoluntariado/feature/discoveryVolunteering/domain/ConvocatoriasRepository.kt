@@ -23,4 +23,28 @@ interface ConvocatoriasRepository {
         latitude: Double?,
         longitude: Double?
     ): Result<Convocatoria> = Result.failure(UnsupportedOperationException("Not implemented"))
+
+    suspend fun getConvocatoriasByOrganization(organizationId: Long): Result<List<Convocatoria>> =
+        Result.failure(UnsupportedOperationException("Not implemented"))
+
+    suspend fun updateConvocatoria(
+        id: Int,
+        title: String,
+        description: String,
+        causeType: String,
+        totalVacancies: Int,
+        district: String,
+        addressLine: String,
+        startDate: String,
+        startTime: String,
+        endTime: String,
+        latitude: Double?,
+        longitude: Double?
+    ): Result<Convocatoria> = Result.failure(UnsupportedOperationException("Not implemented"))
+
+    suspend fun publishConvocatoria(id: Int): Result<Convocatoria> =
+        Result.failure(UnsupportedOperationException("Not implemented"))
+
+    suspend fun closeConvocatoria(id: Int): Result<Convocatoria> =
+        Result.failure(UnsupportedOperationException("Not implemented"))
 }

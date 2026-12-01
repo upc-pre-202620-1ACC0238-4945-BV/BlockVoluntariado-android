@@ -50,6 +50,12 @@ data class ActividadDto(
     }
 }
 
+data class CreateActividadRequestDto(
+    @SerializedName("convocatoriaId") val convocatoriaId: Long,
+    @SerializedName("titulo") val titulo: String,
+    @SerializedName("fechaActividad") val fechaActividad: String?
+)
+
 data class RecordBulkAttendanceRequestDto(
     @SerializedName("attendances") val attendances: List<RecordAttendanceItemDto>
 )
