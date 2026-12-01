@@ -78,6 +78,17 @@ dependencies {
     // Data Store
     implementation(libs.androidx.datastore.preferences)
 
+    // Material Icons Extended (Flat UI monochrome vector icons)
+    implementation(libs.androidx.compose.material.icons.extended)
 
+    // OpenStreetMap (Third-party free map service)
+    implementation(libs.osmdroid.android)
 
+    // CameraX + Google ML Kit Barcode/QR + ZXing (Internal Camera resource + Autonomous learning feature)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.mlkit.barcode.scanning)
+    implementation(libs.zxing.core)
 }
