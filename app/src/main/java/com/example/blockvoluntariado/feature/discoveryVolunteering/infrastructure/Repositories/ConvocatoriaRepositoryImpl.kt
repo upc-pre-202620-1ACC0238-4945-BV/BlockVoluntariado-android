@@ -88,6 +88,7 @@ class ConvocatoriaRepositoryImpl @Inject constructor(
         district: String,
         addressLine: String,
         startDate: String,
+        endDate: String,
         startTime: String,
         endTime: String,
         latitude: Double?,
@@ -100,7 +101,7 @@ class ConvocatoriaRepositoryImpl @Inject constructor(
                     description = description,
                     causeType = causeType,
                     totalVacancies = totalVacancies,
-                    horario = HorarioDto(startDate, startDate, startTime, endTime),
+                    horario = HorarioDto(startDate, endDate, startTime, endTime),
                     ubicacion = UbicacionDto(addressLine, district, latitude, longitude)
                 )
             )
@@ -146,6 +147,7 @@ class ConvocatoriaRepositoryImpl @Inject constructor(
         district: String,
         addressLine: String,
         startDate: String,
+        endDate: String,
         startTime: String,
         endTime: String,
         latitude: Double?,
@@ -159,7 +161,7 @@ class ConvocatoriaRepositoryImpl @Inject constructor(
                     description = description,
                     causeType = causeType,
                     totalVacancies = totalVacancies,
-                    horario = HorarioDto(startDate, startDate, startTime, endTime),
+                    horario = HorarioDto(startDate, endDate, startTime, endTime),
                     ubicacion = UbicacionDto(addressLine, district, latitude, longitude)
                 )
             )

@@ -9,6 +9,7 @@ data class PostulacionDto(
     @SerializedName("convocatoriaId") val convocatoriaId: Long,
     @SerializedName("volunteerId") val volunteerId: Long,
     @SerializedName("status") val status: String? = "PENDIENTE",
+    @SerializedName("motivationMessage") val motivationMessage: String? = null,
     @SerializedName("rejectionReason") val rejectionReason: String? = null,
     @SerializedName("appliedAt") val appliedAt: String? = null
 ) {
@@ -18,6 +19,7 @@ data class PostulacionDto(
             convocatoriaId = convocatoriaId,
             volunteerId = volunteerId,
             status = EstadoPostulacion.fromString(status),
+            motivationMessage = motivationMessage,
             rejectionReason = rejectionReason,
             appliedAt = appliedAt?.take(10) ?: "Reciente",
             convocatoriaTitle = "Convocatoria #$convocatoriaId",
@@ -27,7 +29,8 @@ data class PostulacionDto(
 }
 
 data class CreatePostulacionRequestDto(
-    @SerializedName("volunteerId") val volunteerId: Long
+    @SerializedName("volunteerId") val volunteerId: Long,
+    @SerializedName("motivationMessage") val motivationMessage: String? = null
 )
 
 data class RejectPostulacionRequestDto(

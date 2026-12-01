@@ -5,6 +5,7 @@ import com.example.blockvoluntariado.feature.participationTracking.domain.model.
 
 data class MisActividadesUiState(
     val isLoading: Boolean = false,
+    val isOrganization: Boolean = false,
     val actividades: List<Actividad> = emptyList(),
     val selectedFilter: EstadoActividad? = null,
     val errorMessage: String? = null,

@@ -19,7 +19,10 @@ class ApplicationRepositoryImpl @Inject constructor(
         return try {
             val response = service.applyToConvocatoria(
                 convocatoriaId = convocatoriaId,
-                request = CreatePostulacionRequestDto(volunteerId = volunteerId)
+                request = CreatePostulacionRequestDto(
+                    volunteerId = volunteerId,
+                    motivationMessage = motivation?.trim()?.ifBlank { null }
+                )
             )
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!.toDomain())

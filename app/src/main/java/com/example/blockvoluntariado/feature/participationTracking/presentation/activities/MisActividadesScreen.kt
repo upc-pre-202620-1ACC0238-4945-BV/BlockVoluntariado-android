@@ -178,6 +178,7 @@ fun MisActividadesScreen(
                         items(filteredList, key = { it.id }) { actividad ->
                             ActividadCard(
                                 actividad = actividad,
+                                isOrganization = uiState.isOrganization,
                                 onOpenAttendance = { onNavigateToAttendance(actividad.id) }
                             )
                         }
@@ -191,6 +192,7 @@ fun MisActividadesScreen(
 @Composable
 fun ActividadCard(
     actividad: Actividad,
+    isOrganization: Boolean = false,
     onOpenAttendance: () -> Unit
 ) {
     Card(
@@ -275,11 +277,19 @@ fun ActividadCard(
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
-                    text = when (actividad.status) {
-                        EstadoActividad.PLANIFICADA -> "Abrir Control de Asistencia"
-                        EstadoActividad.EN_CURSO -> "Gestionar en Campo (En Curso)"
-                        EstadoActividad.COMPLETADA -> "Ver Resumen de Asistencias"
-                        EstadoActividad.CANCELADA -> "Ver Detalles"
+                    text = if (isOrganization) {
+                        when (actividad.status) {
+                            EstadoActividad.PLANIFICADA -> "Abrir Control de Asistencia"
+                            EstadoActividad.EN_CURSO -> "Gestionar en Campo (En Curso)"
+                            EstadoActividad.COMPLETADA -> "Ver Resumen de Asistencias"
+                            EstadoActividad.CANCELADA -> "Ver Detalles"
+                        }
+                    } else {
+                        when (actividad.status) {
+                            EstadoActividad.EN_CURSO -> "Marcar mi Asistencia"
+                            EstadoActividad.COMPLETADA -> "Ver mi Asistencia"
+                            else -> "Ver Estado de Actividad"
+                        }
                     }
                 )
             }

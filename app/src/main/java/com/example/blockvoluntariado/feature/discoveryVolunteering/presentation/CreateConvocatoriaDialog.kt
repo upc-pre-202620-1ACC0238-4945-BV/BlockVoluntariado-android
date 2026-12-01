@@ -49,6 +49,7 @@ fun CreateConvocatoriaDialog(
         district: String,
         address: String,
         startDate: String,
+        endDate: String,
         startTime: String,
         endTime: String,
         lat: Double?,
@@ -62,6 +63,11 @@ fun CreateConvocatoriaDialog(
     var district by remember { mutableStateOf("Miraflores") }
     var address by remember { mutableStateOf("Av. Larco 400, Lima") }
     val defaultDate = remember { LocalDate.now().plusDays(7).toString() }
+    var startDate by remember { mutableStateOf(defaultDate) }
+    var endDate by remember { mutableStateOf(defaultDate) }
+    var startTime by remember { mutableStateOf("09:00") }
+    var endTime by remember { mutableStateOf("13:00") }
+    var scheduleError by remember { mutableStateOf<String?>(null) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -135,6 +141,48 @@ fun CreateConvocatoriaDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = startDate,
+                        onValueChange = { startDate = it },
+                        label = { Text(bvText("Fecha inicio")) },
+                        placeholder = { Text("YYYY-MM-DD") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = endDate,
+                        onValueChange = { endDate = it },
+                        label = { Text(bvText("Fecha fin")) },
+                        placeholder = { Text("YYYY-MM-DD") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = startTime,
+                        onValueChange = { startTime = it },
+                        label = { Text(bvText("Hora inicio")) },
+                        placeholder = { Text("09:00") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = endTime,
+                        onValueChange = { endTime = it },
+                        label = { Text(bvText("Hora fin")) },
+                        placeholder = { Text("13:00") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
                 OutlinedButton(
                     onClick = { onGeocodeAddress("$address, $district, Peru") },
                     shape = RoundedCornerShape(8.dp),
@@ -151,9 +199,10 @@ fun CreateConvocatoriaDialog(
                     )
                 }
 
-                if (!errorMessage.isNullOrBlank()) {
+                val shownError = scheduleError ?: errorMessage
+                if (!shownError.isNullOrBlank()) {
                     Text(
-                        text = errorMessage,
+                        text = shownError,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -172,6 +221,19 @@ fun CreateConvocatoriaDialog(
                     }
                     Button(
                         onClick = {
+                            val sDate = startDate.trim().ifBlank { defaultDate }
+                            val eDate = endDate.trim().ifBlank { sDate }
+                            val sTime = startTime.trim().ifBlank { "09:00" }
+                            val eTime = endTime.trim().ifBlank { "13:00" }
+                            if (eDate < sDate) {
+                                scheduleError = "La fecha de fin no puede ser anterior a la de inicio."
+                                return@Button
+                            }
+                            if (eDate == sDate && eTime <= sTime) {
+                                scheduleError = "La hora de fin debe ser posterior a la de inicio."
+                                return@Button
+                            }
+                            scheduleError = null
                             val vacCount = vacancies.toIntOrNull()?.coerceAtLeast(1) ?: 10
                             onCreate(
                                 title.trim(),
@@ -180,9 +242,10 @@ fun CreateConvocatoriaDialog(
                                 vacCount,
                                 district.trim(),
                                 address.trim(),
-                                defaultDate,
-                                "09:00",
-                                "13:00",
+                                sDate,
+                                eDate,
+                                sTime,
+                                eTime,
                                 resolvedCoords?.first ?: -12.1157,
                                 resolvedCoords?.second ?: -77.0469
                             )

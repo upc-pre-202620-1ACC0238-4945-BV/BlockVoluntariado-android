@@ -23,6 +23,7 @@ data class Postulacion(
     val convocatoriaId: Long,
     val volunteerId: Long,
     val status: EstadoPostulacion = EstadoPostulacion.PENDIENTE,
+    val motivationMessage: String? = null,
     val rejectionReason: String? = null,
     val appliedAt: String = "",
     val convocatoriaTitle: String = "Voluntariado Comunitario",

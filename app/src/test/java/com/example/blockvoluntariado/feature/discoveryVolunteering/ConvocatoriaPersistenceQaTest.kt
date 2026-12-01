@@ -288,7 +288,7 @@ class ConvocatoriaPersistenceQaTest {
                 req.method == "PATCH" && req.url.encodedPath.endsWith("/v1/convocatorias/42/cerrar") ->
                     200 to """{"id": 42, "organizationId": 2, "title": "Org Project Updated", "description": "New", "causeType": "Environment", "totalVacancies": 20, "occupiedVacancies": 0, "status": "CERRADA"}"""
                 req.method == "GET" && req.url.encodedPath.endsWith("/v1/convocatorias/42/postulantes") ->
-                    200 to """[{"id": 77, "convocatoriaId": 42, "volunteerId": 9, "status": "PENDIENTE"}]"""
+                    200 to """[{"id": 77, "convocatoriaId": 42, "volunteerId": 9, "status": "PENDIENTE", "motivationMessage": "Quiero apoyar"}]"""
                 req.method == "PATCH" && req.url.encodedPath.endsWith("/v1/postulaciones/77/aceptar") ->
                     200 to """{"id": 77, "convocatoriaId": 42, "volunteerId": 9, "status": "ACEPTADA"}"""
                 req.method == "GET" && req.url.encodedPath.endsWith("/v1/actividades/convocatoria/42") ->
@@ -333,6 +333,7 @@ class ConvocatoriaPersistenceQaTest {
 
         val applicants = appRepo.getApplicantsByConvocatoria(42L).getOrThrow()
         assertEquals(1, applicants.size)
+        assertEquals("Quiero apoyar", applicants.first().motivationMessage)
         assertEquals("ACEPTADA", appRepo.acceptApplication(77L).getOrThrow().status.name)
 
         val act = partRepo.getOrCreateActividadByConvocatoria(42L, "Org Project Updated", "2026-12-10").getOrThrow()

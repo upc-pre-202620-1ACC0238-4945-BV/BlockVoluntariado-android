@@ -129,32 +129,34 @@ fun AsistenciaScreen(
             )
         },
         bottomBar = {
-            Surface(
-                tonalElevation = 8.dp,
-                shadowElevation = 8.dp
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+            if (uiState.isOrganization) {
+                Surface(
+                    tonalElevation = 8.dp,
+                    shadowElevation = 8.dp
                 ) {
-                    Button(
-                        onClick = { viewModel.saveAttendance() },
-                        enabled = !uiState.isSaving && !uiState.isLoading,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        if (uiState.isSaving) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(bvText("Guardando..."))
-                        } else {
-                            Text(bvText("Guardar Asistencias en Campo"), fontWeight = FontWeight.SemiBold)
+                        Button(
+                            onClick = { viewModel.saveAttendance() },
+                            enabled = !uiState.isSaving && !uiState.isLoading,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            if (uiState.isSaving) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    strokeWidth = 2.dp
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(bvText("Guardando..."))
+                            } else {
+                                Text(bvText("Guardar Asistencias en Campo"), fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
@@ -217,86 +219,145 @@ fun AsistenciaScreen(
 
                                 Spacer(modifier = Modifier.height(14.dp))
 
-                                // State control buttons
-                                when (actividad.status) {
-                                    EstadoActividad.PLANIFICADA -> {
-                                        Button(
-                                            onClick = { viewModel.startActividad() },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                            ),
-                                            shape = RoundedCornerShape(10.dp)
-                                        ) {
-                                            Text(bvText("Iniciar Actividad (Pase de Lista)"))
-                                        }
-                                    }
-                                    EstadoActividad.EN_CURSO -> {
-                                        Button(
-                                            onClick = { showConfirmCompleteDialog = true },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.onTertiaryContainer
-                                            ),
-                                            shape = RoundedCornerShape(10.dp)
-                                        ) {
-                                            Text(bvText("Finalizar Jornada y Acreditar Horas"))
-                                        }
-                                    }
-                                    EstadoActividad.COMPLETADA -> {
-                                        Surface(
-                                            color = MaterialTheme.colorScheme.tertiaryContainer,
-                                            shape = RoundedCornerShape(8.dp),
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(12.dp),
-                                                verticalAlignment = Alignment.CenterVertically
+                                // State control buttons: SOLO para Organización
+                                if (uiState.isOrganization) {
+                                    when (actividad.status) {
+                                        EstadoActividad.PLANIFICADA -> {
+                                            Button(
+                                                onClick = { viewModel.startActividad() },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                                ),
+                                                shape = RoundedCornerShape(10.dp)
                                             ) {
-                                                Icon(
-                                                    imageVector = Icons.Outlined.CheckCircle,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                Text(
-                                                    text = bvText("Actividad culminada con éxito y horas certificadas."),
-                                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
+                                                Text(bvText("Iniciar Actividad (Pase de Lista)"))
                                             }
                                         }
+                                        EstadoActividad.EN_CURSO -> {
+                                            Button(
+                                                onClick = { showConfirmCompleteDialog = true },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = MaterialTheme.colorScheme.onTertiaryContainer
+                                                ),
+                                                shape = RoundedCornerShape(10.dp)
+                                            ) {
+                                                Text(bvText("Finalizar Jornada y Acreditar Horas"))
+                                            }
+                                        }
+                                        EstadoActividad.COMPLETADA -> {
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.tertiaryContainer,
+                                                shape = RoundedCornerShape(8.dp),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.padding(12.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.CheckCircle,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(8.dp))
+                                                    Text(
+                                                        text = bvText("Actividad culminada con éxito y horas certificadas."),
+                                                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        EstadoActividad.CANCELADA -> {}
                                     }
-                                    EstadoActividad.CANCELADA -> {}
                                 }
                             }
                         }
                     }
                 }
 
-                item {
-                    Text(
-                        text = bvText("Participantes (${uiState.participants.size})"),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                if (uiState.isOrganization) {
+                    item {
+                        Text(
+                            text = bvText("Participantes (${uiState.participants.size})"),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
-                items(uiState.participants, key = { it.volunteerId }) { participant ->
-                    ParticipantAttendanceCard(
-                        participant = participant,
-                        isEditable = actividad?.status != EstadoActividad.COMPLETADA,
-                        onToggleAttendance = { isChecked ->
-                            viewModel.toggleAttendance(participant.volunteerId, isChecked)
-                        },
-                        onHoursChanged = { hours ->
-                            viewModel.updateHours(participant.volunteerId, hours)
-                        },
-                        onNotesChanged = { notes ->
-                            viewModel.updateNotes(participant.volunteerId, notes)
+                    items(uiState.participants, key = { it.volunteerId }) { participant ->
+                        ParticipantAttendanceCard(
+                            participant = participant,
+                            isEditable = actividad?.status != EstadoActividad.COMPLETADA,
+                            onToggleAttendance = { isChecked ->
+                                viewModel.toggleAttendance(participant.volunteerId, isChecked)
+                            },
+                            onHoursChanged = { hours ->
+                                viewModel.updateHours(participant.volunteerId, hours)
+                            },
+                            onNotesChanged = { notes ->
+                                viewModel.updateNotes(participant.volunteerId, notes)
+                            }
+                        )
+                    }
+                } else if (actividad != null) {
+                    item {
+                        val myRecord = uiState.participants.find { it.volunteerId == uiState.currentVolunteerId }
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(
+                                    text = bvText("Mi Asistencia"),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                when {
+                                    myRecord?.isPresent == true -> {
+                                        Text(
+                                            text = bvText("Asistencia registrada (${myRecord.certifiedHours} hrs acreditadas)"),
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                    actividad.status == EstadoActividad.EN_CURSO -> {
+                                        Text(
+                                            text = bvText("La actividad está en curso. Confirma tu presencia en campo."),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Button(
+                                            onClick = { viewModel.markSelfAttendance() },
+                                            enabled = !uiState.isSaving,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(10.dp)
+                                        ) {
+                                            Text(bvText(if (uiState.isSaving) "Registrando..." else "Marcar mi asistencia"))
+                                        }
+                                    }
+                                    actividad.status == EstadoActividad.PLANIFICADA -> {
+                                        Text(
+                                            text = bvText("La organización aún no inicia la jornada. Podrás marcar tu asistencia cuando esté EN CURSO."),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    else -> {
+                                        Text(
+                                            text = bvText("Actividad finalizada (${actividad.status.displayName})."),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
                         }
-                    )
+                    }
                 }
             }
         }

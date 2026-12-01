@@ -273,6 +273,15 @@ fun PostulacionCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            if (!postulacion.motivationMessage.isNullOrBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = bvText("Motivo: ${postulacion.motivationMessage}"),
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
             if (!postulacion.rejectionReason.isNullOrBlank()) {
                 Spacer(Modifier.height(8.dp))
                 Surface(

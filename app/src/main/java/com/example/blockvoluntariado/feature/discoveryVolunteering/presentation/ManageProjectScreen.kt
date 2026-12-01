@@ -92,7 +92,7 @@ fun ManageProjectScreen(
             project = project,
             isSaving = state.isMutating,
             onDismiss = { showEditDialog = false },
-            onSave = { title, desc, cause, vacancies, district, address ->
+            onSave = { title, desc, cause, vacancies, district, address, startDate, endDate, startTime, endTime ->
                 showEditDialog = false
                 viewModel.updateProject(
                     convocatoriaId = project.id,
@@ -102,10 +102,10 @@ fun ManageProjectScreen(
                     totalVacancies = vacancies,
                     district = district,
                     addressLine = address,
-                    startDate = project.horario.startDate?.ifBlank { LocalDate.now().plusDays(7).toString() }
-                        ?: LocalDate.now().plusDays(7).toString(),
-                    startTime = project.horario.startTime?.ifBlank { "09:00" } ?: "09:00",
-                    endTime = project.horario.endTime?.ifBlank { "13:00" } ?: "13:00",
+                    startDate = startDate,
+                    endDate = endDate,
+                    startTime = startTime,
+                    endTime = endTime,
                     lat = project.ubicacion.latitude,
                     lon = project.ubicacion.longitude
                 )
@@ -344,6 +344,16 @@ fun ManageProjectScreen(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                Text(
+                                    text = if (!app.motivationMessage.isNullOrBlank()) {
+                                        "Motivo: ${app.motivationMessage}"
+                                    } else {
+                                        "Motivo: Sin especificar"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
                                 if (app.status == EstadoPostulacion.PENDIENTE) {
                                     Spacer(Modifier.height(10.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -392,14 +402,19 @@ private fun EditProjectDialog(
     project: Convocatoria,
     isSaving: Boolean,
     onDismiss: () -> Unit,
-    onSave: (String, String, String, Int, String, String) -> Unit
+    onSave: (String, String, String, Int, String, String, String, String, String, String) -> Unit
 ) {
+    val defaultDate = remember { LocalDate.now().plusDays(7).toString() }
     var title by remember { mutableStateOf(project.title) }
     var description by remember { mutableStateOf(project.description) }
     var cause by remember { mutableStateOf(project.causaType) }
     var vacancies by remember { mutableStateOf(project.totalVacancies) }
     var district by remember { mutableStateOf(project.ubicacion.district.orEmpty()) }
     var address by remember { mutableStateOf(project.ubicacion.address.orEmpty()) }
+    var startDate by remember { mutableStateOf(project.horario.startDate?.ifBlank { defaultDate } ?: defaultDate) }
+    var endDate by remember { mutableStateOf(project.horario.endDate?.ifBlank { startDate } ?: startDate) }
+    var startTime by remember { mutableStateOf(project.horario.startTime?.ifBlank { "09:00" } ?: "09:00") }
+    var endTime by remember { mutableStateOf(project.horario.endTime?.ifBlank { "13:00" } ?: "13:00") }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -427,6 +442,14 @@ private fun EditProjectDialog(
                 )
                 OutlinedTextField(value = district, onValueChange = { district = it }, label = { Text(bvText("Distrito")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text(bvText("Dirección")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = startDate, onValueChange = { startDate = it }, label = { Text(bvText("Fecha inicio")) }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = endDate, onValueChange = { endDate = it }, label = { Text(bvText("Fecha fin")) }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = startTime, onValueChange = { startTime = it }, label = { Text(bvText("Hora inicio")) }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = endTime, onValueChange = { endTime = it }, label = { Text(bvText("Hora fin")) }, singleLine = true, modifier = Modifier.weight(1f))
+                }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
                         Text(bvText("Cancelar"))
@@ -439,7 +462,11 @@ private fun EditProjectDialog(
                                 cause.trim(),
                                 vacancies.toIntOrNull()?.coerceAtLeast(1) ?: 10,
                                 district.trim(),
-                                address.trim()
+                                address.trim(),
+                                startDate.trim().ifBlank { defaultDate },
+                                endDate.trim().ifBlank { startDate.trim().ifBlank { defaultDate } },
+                                startTime.trim().ifBlank { "09:00" },
+                                endTime.trim().ifBlank { "13:00" }
                             )
                         },
                         enabled = !isSaving && title.isNotBlank(),
