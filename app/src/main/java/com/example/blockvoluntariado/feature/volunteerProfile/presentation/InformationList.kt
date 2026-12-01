@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import com.example.blockvoluntariado.core.ui.theme.BvBadge
@@ -34,14 +38,19 @@ fun InformationList(
         modifier = modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Figma 04: resumen del perfil con avatar e insignia.
-        Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        // Figma 04: resumen del perfil con avatar e insignia (Flat UI).
+        Surface(shape = RoundedCornerShape(8.dp),
             color = MaterialTheme.colorScheme.surface) {
             Row(modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                     androidx.compose.foundation.layout.Box(Modifier.size(65.dp), contentAlignment = Alignment.Center) {
-                        Text(bvText("👤"), style = MaterialTheme.typography.headlineMedium)
+                        Icon(
+                            imageVector = Icons.Outlined.Person,
+                            contentDescription = bvText("Foto de perfil"),
+                            modifier = Modifier.size(32.dp),
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     }
                 }
                 androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
@@ -80,7 +89,7 @@ fun InformationList(
                     modifier = Modifier.fillMaxWidth(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
                 ) {
-                    Text(bvText("Ver Diplomas y Logros Blockchain"))
+                    Text(bvText("Ver Diplomas y Logros"))
                 }
             }
         }

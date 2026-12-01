@@ -53,7 +53,7 @@ fun OnboardingScreen(
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("◈ BlockV", modifier = Modifier.weight(1f),
+            Text(bvText("BlockVoluntariado"), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
             AppearanceControls()

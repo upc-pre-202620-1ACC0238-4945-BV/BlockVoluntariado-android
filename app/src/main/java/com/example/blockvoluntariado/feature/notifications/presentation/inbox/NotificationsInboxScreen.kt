@@ -21,6 +21,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.blockvoluntariado.core.ui.theme.BvUi
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -220,14 +225,16 @@ fun NotificationItemCard(
                 }
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = when (notification.type) {
-                            NotificationType.POSTULACION_STATUS -> "📋"
-                            NotificationType.ACTIVIDAD_RECORDATORIO -> "🗓️"
-                            NotificationType.CERTIFICADO_EMITIDO -> "🎓"
-                            NotificationType.SISTEMA -> "🔔"
+                    Icon(
+                        imageVector = when (notification.type) {
+                            NotificationType.POSTULACION_STATUS -> Icons.Outlined.Assignment
+                            NotificationType.ACTIVIDAD_RECORDATORIO -> Icons.Outlined.Event
+                            NotificationType.CERTIFICADO_EMITIDO -> Icons.Outlined.WorkspacePremium
+                            NotificationType.SISTEMA -> Icons.Outlined.Notifications
                         },
-                        fontSize = 18.sp
+                        contentDescription = notification.title,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

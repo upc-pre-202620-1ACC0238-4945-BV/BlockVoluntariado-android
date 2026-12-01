@@ -20,7 +20,7 @@ class AppearanceState(private val context: Context) {
     private val storage = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
     var darkMode by mutableStateOf(storage.getBoolean(DARK, false))
         private set
-    var language by mutableStateOf(storage.getString(LANG, "es") ?: "es")
+    var language by mutableStateOf(storage.getString(LANG, "en") ?: "en")
         private set
 
     fun toggleTheme() {
@@ -45,9 +45,10 @@ fun rememberAppearanceState(context: Context): AppearanceState =
 
 fun Context.withSavedLanguage(): Context {
     val language = getSharedPreferences(STORE, Context.MODE_PRIVATE)
-        .getString(LANG, "es") ?: "es"
+        .getString(LANG, "en") ?: "en"
+    val tag = if (language == "es") "es-419" else "en-US"
     val configuration = Configuration(resources.configuration)
-    configuration.setLocale(Locale.forLanguageTag(language))
+    configuration.setLocale(Locale.forLanguageTag(tag))
     return createConfigurationContext(configuration)
 }
 

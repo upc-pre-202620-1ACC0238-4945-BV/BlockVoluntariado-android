@@ -16,20 +16,30 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import com.example.blockvoluntariado.core.ui.theme.AppearanceControls
 import com.example.blockvoluntariado.core.ui.theme.BvUi
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -84,17 +94,18 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Two role cards as in Figma: selection uses existing ViewModel.
+            // Two role cards as in Figma: Flat UI selection using monochrome icons.
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 listOf(
-                    Triple("ROLE_STUDENT", "🎓", "Soy estudiante"),
-                    Triple("ROLE_ORGANIZATION", "🤝", "Organización / ONG")
-                ).forEach { (role, image, label) ->
+                    Triple("ROLE_STUDENT", Icons.Outlined.School, "Soy estudiante"),
+                    Triple("ROLE_ORGANIZATION", Icons.Outlined.Business, "Organización / ONG")
+                ).forEach { (role, icon, label) ->
                     val selected = uiState.selectedRole == role
                     Card(
                         onClick = { viewModel.onRoleSelected(role) },
-                        modifier = Modifier.weight(1f).height(128.dp),
-                        shape = RoundedCornerShape(17.dp),
+                        modifier = Modifier.weight(1f).height(120.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         colors = CardDefaults.cardColors(containerColor =
                             if (selected) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surface),
@@ -106,7 +117,12 @@ fun RegisterScreen(
                         Column(modifier = Modifier.fillMaxSize().padding(12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center) {
-                            Text(image, fontSize = 30.sp)
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = bvText(label),
+                                modifier = Modifier.size(30.dp),
+                                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(bvText(label), style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
@@ -195,16 +211,71 @@ fun RegisterScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            var acceptedTerms by remember { mutableStateOf(false) }
+            var showTermsDialog by remember { mutableStateOf(false) }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = acceptedTerms,
+                    onCheckedChange = { acceptedTerms = it }
+                )
+                Text(
+                    text = bvText("Acepto los Términos y Condiciones del Servicio (ACM/IEEE y CIP)"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { showTermsDialog = true }
+                )
+            }
+
+            if (showTermsDialog) {
+                AlertDialog(
+                    onDismissRequest = { showTermsDialog = false },
+                    title = {
+                        Text(
+                            text = bvText("Términos y Condiciones del Servicio"),
+                            fontWeight = FontWeight.Bold
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = bvText("Esta plataforma sigue los principios éticos del Código ACM/IEEE de Ingeniería de Software y del Código de Ética del Colegio de Ingenieros del Perú (CIP): veracidad en el registro de horas, protección de datos personales (Ley 29733), trazabilidad SHA-256 en certificados, equidad en convocatorias y transparencia organizacional."),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            acceptedTerms = true
+                            showTermsDialog = false
+                        }) {
+                            Text(bvText("Aceptar"))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showTermsDialog = false }) {
+                            Text(bvText("Cerrar"))
+                        }
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Submit Button
             Button(
                 onClick = { viewModel.register(onRegisterSuccess) },
-                enabled = !uiState.isLoading,
+                enabled = !uiState.isLoading && acceptedTerms,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(8.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = BvUi.action, contentColor = BvUi.actionText
                 )

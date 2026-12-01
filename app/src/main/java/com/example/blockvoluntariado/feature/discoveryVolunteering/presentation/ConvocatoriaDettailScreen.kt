@@ -18,6 +18,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -395,12 +397,21 @@ fun ConvocatoriaDetailScreen(
                                     modifier = Modifier.padding(16.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Text(
-                                        text = bvText("✓ ¡Ya te has postulado a esta convocatoria!"),
-                                        fontWeight = FontWeight.Bold,
-                                        color = DetailGreen,
-                                        fontSize = 15.sp
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.CheckCircle,
+                                            contentDescription = null,
+                                            tint = DetailGreen,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                            text = bvText("¡Ya te has postulado a esta convocatoria!"),
+                                            fontWeight = FontWeight.Bold,
+                                            color = DetailGreen,
+                                            fontSize = 15.sp
+                                        )
+                                    }
                                     Spacer(Modifier.height(8.dp))
                                     if (onNavigateToApplications != null) {
                                         Button(
