@@ -22,52 +22,22 @@ class AuthRepositoryImpl @Inject constructor(
             val response = authService.login(SignInRequestDto(username, password))
             if (response.isSuccessful && response.body() != null) {
                 val dto = response.body()!!
-                val user = User(
-                    id = dto.id,
-                    email = dto.username,
-                    token = dto.token,
-                    roles = dto.roles ?: listOf("ROLE_STUDENT")
-                )
-                val primaryRole = dto.roles?.firstOrNull() ?: "ROLE_STUDENT"
+                val roles = dto.roles ?: listOf("ROLE_STUDENT")
+                val primaryRole = roles.firstOrNull() ?: "ROLE_STUDENT"
+                val resolvedVolunteerId = if (primaryRole == "ROLE_STUDENT") dto.volunteerId ?: dto.id else null
                 tokenManager.saveSession(
                     token = dto.token,
                     userId = dto.id,
                     username = dto.username,
                     role = primaryRole,
-                    volunteerId = dto.id
+                    volunteerId = resolvedVolunteerId
                 )
-                Result.success(user)
+                Result.success(User(dto.id, dto.username, dto.token, roles))
             } else {
-                // If API returns an error or backend mock is needed for demo credentials
-                if (username == "estudiante@upc.edu.pe" && password == "password123") {
-                    val mockToken = "mock_jwt_token_student_${System.currentTimeMillis()}"
-                    tokenManager.saveSession(
-                        token = mockToken,
-                        userId = 1L,
-                        username = username,
-                        role = "ROLE_STUDENT",
-                        volunteerId = 1L
-                    )
-                    Result.success(User(1L, username, mockToken, listOf("ROLE_STUDENT")))
-                } else {
-                    Result.failure(Exception("Error de autenticación: credenciales inválidas (${response.code()})"))
-                }
+                Result.failure(Exception("Authentication failed (${response.code()})"))
             }
         } catch (e: Exception) {
-            // Offline demo fallback
-            if (username.contains("@") && password.length >= 6) {
-                val mockToken = "offline_jwt_token_${System.currentTimeMillis()}"
-                tokenManager.saveSession(
-                    token = mockToken,
-                    userId = 1L,
-                    username = username,
-                    role = "ROLE_STUDENT",
-                    volunteerId = 1L
-                )
-                Result.success(User(1L, username, mockToken, listOf("ROLE_STUDENT")))
-            } else {
-                Result.failure(e)
-            }
+            Result.failure(e)
         }
     }
 
@@ -75,39 +45,12 @@ class AuthRepositoryImpl @Inject constructor(
         return try {
             val response = authService.registerStudent(SignUpRequestDto(email, password))
             if (response.isSuccessful && response.body() != null) {
-                val dto = response.body()!!
-                // Auto-login or return user
-                val mockToken = "reg_token_${System.currentTimeMillis()}"
-                tokenManager.saveSession(
-                    token = mockToken,
-                    userId = dto.id,
-                    username = dto.username,
-                    role = "ROLE_STUDENT",
-                    volunteerId = dto.id
-                )
-                Result.success(User(dto.id, dto.username, mockToken, dto.roles ?: listOf("ROLE_STUDENT")))
+                login(email, password)
             } else {
-                // Demo fallback
-                val mockToken = "demo_reg_token_${System.currentTimeMillis()}"
-                tokenManager.saveSession(
-                    token = mockToken,
-                    userId = 2L,
-                    username = email,
-                    role = "ROLE_STUDENT",
-                    volunteerId = 2L
-                )
-                Result.success(User(2L, email, mockToken, listOf("ROLE_STUDENT")))
+                Result.failure(Exception("Student registration failed (${response.code()})"))
             }
         } catch (e: Exception) {
-            val mockToken = "offline_reg_token_${System.currentTimeMillis()}"
-            tokenManager.saveSession(
-                token = mockToken,
-                userId = 2L,
-                username = email,
-                role = "ROLE_STUDENT",
-                volunteerId = 2L
-            )
-            Result.success(User(2L, email, mockToken, listOf("ROLE_STUDENT")))
+            Result.failure(e)
         }
     }
 
@@ -115,37 +58,12 @@ class AuthRepositoryImpl @Inject constructor(
         return try {
             val response = authService.registerOrganization(SignUpRequestDto(email, password))
             if (response.isSuccessful && response.body() != null) {
-                val dto = response.body()!!
-                val mockToken = "org_token_${System.currentTimeMillis()}"
-                tokenManager.saveSession(
-                    token = mockToken,
-                    userId = dto.id,
-                    username = dto.username,
-                    role = "ROLE_ORGANIZATION",
-                    volunteerId = null
-                )
-                Result.success(User(dto.id, dto.username, mockToken, dto.roles ?: listOf("ROLE_ORGANIZATION")))
+                login(email, password)
             } else {
-                val mockToken = "demo_org_token_${System.currentTimeMillis()}"
-                tokenManager.saveSession(
-                    token = mockToken,
-                    userId = 10L,
-                    username = email,
-                    role = "ROLE_ORGANIZATION",
-                    volunteerId = null
-                )
-                Result.success(User(10L, email, mockToken, listOf("ROLE_ORGANIZATION")))
+                Result.failure(Exception("Organization registration failed (${response.code()})"))
             }
         } catch (e: Exception) {
-            val mockToken = "offline_org_token_${System.currentTimeMillis()}"
-            tokenManager.saveSession(
-                token = mockToken,
-                userId = 10L,
-                username = email,
-                role = "ROLE_ORGANIZATION",
-                volunteerId = null
-            )
-            Result.success(User(10L, email, mockToken, listOf("ROLE_ORGANIZATION")))
+            Result.failure(e)
         }
     }
 
@@ -155,10 +73,10 @@ class AuthRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!.message)
             } else {
-                Result.success("Se ha enviado un enlace de recuperación al correo $email si se encuentra registrado.")
+                Result.failure(Exception("Password recovery failed (${response.code()})"))
             }
         } catch (e: Exception) {
-            Result.success("Se ha enviado un enlace de recuperación al correo $email (Modo sin conexión).")
+            Result.failure(e)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.blockvoluntariado.feature.gamificationFeedback.presentation.recognition
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -24,15 +29,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -41,11 +47,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -53,9 +59,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.blockvoluntariado.core.ui.calendar_today
-import com.example.blockvoluntariado.core.ui.leaderboard
-import com.example.blockvoluntariado.core.ui.location_on
+import com.example.blockvoluntariado.core.qr.QrPayloadParser
+import com.example.blockvoluntariado.core.qr.QrScannerDialog
+import com.example.blockvoluntariado.core.ui.theme.BvUi
+import com.example.blockvoluntariado.core.ui.theme.bvText
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.DigitalCertificate
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.GamificationBadge
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.VolunteerHistoryItem
@@ -68,12 +75,28 @@ fun LogrosCertificadosScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showQrScanner by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.statusMessage) {
         uiState.statusMessage?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearStatusMessage()
         }
+    }
+
+    if (showQrScanner) {
+        QrScannerDialog(
+            title = bvText("Escanear QR de Certificado"),
+            onQrScanned = { raw ->
+                showQrScanner = false
+                val extracted = QrPayloadParser.extractCertificateHash(raw)
+                if (!extracted.isNullOrBlank()) {
+                    viewModel.onVerificationInputChanged(extracted)
+                    viewModel.verifyCertificate()
+                }
+            },
+            onDismiss = { showQrScanner = false }
+        )
     }
 
     if (uiState.selectedCertificate != null) {
@@ -98,13 +121,16 @@ fun LogrosCertificadosScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Logros y Certificados",
+                        text = bvText("Logros y Certificados"),
                         fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
+                        fontSize = 19.sp
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = BvUi.header,
+                    titleContentColor = BvUi.headerText,
+                    navigationIconContentColor = BvUi.headerText,
+                    actionIconContentColor = BvUi.headerText
                 )
             )
         },
@@ -127,13 +153,13 @@ fun LogrosCertificadosScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Gamification Level & Stats Card
                 item {
                     val profile = uiState.profile
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF014F92))
+                        shape = RoundedCornerShape(10.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(
                             modifier = Modifier
@@ -147,24 +173,24 @@ fun LogrosCertificadosScreen(
                             ) {
                                 Column {
                                     Text(
-                                        text = profile?.level ?: "Líder Social de Oro",
-                                        color = Color.White,
+                                        text = profile?.level ?: bvText("Voluntario Activo"),
+                                        color = MaterialTheme.colorScheme.onPrimary,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 18.sp
                                     )
                                     Text(
-                                        text = "Nivel ${profile?.levelNumber ?: 3} en Impacto Ciudadano",
-                                        color = Color(0xFFB0BEC5),
+                                        text = "${bvText("Nivel")} ${profile?.levelNumber ?: 1}",
+                                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                                         fontSize = 13.sp
                                     )
                                 }
                                 Surface(
-                                    color = Color(0xFFFE6802),
-                                    shape = RoundedCornerShape(8.dp)
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    shape = RoundedCornerShape(6.dp)
                                 ) {
                                     Text(
-                                        text = "★ TOP VOLUNTARIO",
-                                        color = Color.White,
+                                        text = bvText("TOP VOLUNTARIO"),
+                                        color = MaterialTheme.colorScheme.onSecondary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -180,28 +206,28 @@ fun LogrosCertificadosScreen(
                             ) {
                                 Column {
                                     Text(
-                                        text = "${profile?.totalHours ?: 32} hrs",
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Black,
+                                        text = "${profile?.totalHours ?: 0} hrs",
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        fontWeight = FontWeight.Bold,
                                         fontSize = 24.sp
                                     )
                                     Text(
-                                        text = "Horas Acreditadas",
-                                        color = Color(0xFFECEFF1),
+                                        text = bvText("Horas Acreditadas"),
+                                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                                         fontSize = 12.sp
                                     )
                                 }
 
                                 Column {
                                     Text(
-                                        text = "${uiState.certificates.size} diplomas",
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Black,
+                                        text = "${uiState.certificates.size}",
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        fontWeight = FontWeight.Bold,
                                         fontSize = 24.sp
                                     )
                                     Text(
-                                        text = "Certificados SHA-256",
-                                        color = Color(0xFFECEFF1),
+                                        text = bvText("Certificados SHA-256"),
+                                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                                         fontSize = 12.sp
                                     )
                                 }
@@ -210,13 +236,12 @@ fun LogrosCertificadosScreen(
                     }
                 }
 
-                // Insignias / Badges Section
                 item {
                     val badges = uiState.profile?.badges ?: emptyList()
                     if (badges.isNotEmpty()) {
                         Column {
                             Text(
-                                text = "Insignias y Reconocimientos",
+                                text = bvText("Insignias y Reconocimientos"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -235,22 +260,24 @@ fun LogrosCertificadosScreen(
                     }
                 }
 
-                // Blockchain verification search box
+                // Certificate Integrity & QR Scanner Card
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(
-                                text = "Verificador Público Blockchain (SHA-256)",
+                                text = bvText("Verificador de Certificados (SHA-256 + HMAC)"),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Ingresa el hash o código para autenticar la validez inmutable de cualquier certificado.",
+                                text = bvText("Escanea el codigo QR o ingresa el hash para validar el certificado en el registro del servidor."),
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -263,24 +290,36 @@ fun LogrosCertificadosScreen(
                                 OutlinedTextField(
                                     value = uiState.verificationInput,
                                     onValueChange = { viewModel.onVerificationInputChanged(it) },
-                                    placeholder = { Text("Hash ej: 8f49a24d...", fontSize = 12.sp) },
+                                    placeholder = { Text("8f49a24d...", fontSize = 12.sp) },
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(8.dp),
-                                    singleLine = true
+                                    singleLine = true,
+                                    trailingIcon = {
+                                        IconButton(onClick = { showQrScanner = true }) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.QrCodeScanner,
+                                                contentDescription = bvText("Escanear QR")
+                                            )
+                                        }
+                                    }
                                 )
                                 Button(
                                     onClick = { viewModel.verifyCertificate() },
                                     enabled = !uiState.isVerifying && uiState.verificationInput.isNotBlank(),
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = BvUi.action,
+                                        contentColor = BvUi.actionText
+                                    )
                                 ) {
                                     if (uiState.isVerifying) {
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(16.dp),
-                                            color = Color.White,
+                                            color = BvUi.actionText,
                                             strokeWidth = 2.dp
                                         )
                                     } else {
-                                        Text("Verificar", fontSize = 12.sp)
+                                        Text(bvText("Verificar"), fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -296,18 +335,17 @@ fun LogrosCertificadosScreen(
                     }
                 }
 
-                // Tabs: Certificados vs Historial CV
                 item {
-                    TabRow(selectedTabIndex = selectedTab) {
+                    PrimaryTabRow(selectedTabIndex = selectedTab) {
                         Tab(
                             selected = selectedTab == 0,
                             onClick = { selectedTab = 0 },
-                            text = { Text("Certificados (${uiState.certificates.size})") }
+                            text = { Text("${bvText("Certificados")} (${uiState.certificates.size})") }
                         )
                         Tab(
                             selected = selectedTab == 1,
                             onClick = { selectedTab = 1 },
-                            text = { Text("Historial para CV") }
+                            text = { Text(bvText("Historial para CV")) }
                         )
                     }
                 }
@@ -316,8 +354,10 @@ fun LogrosCertificadosScreen(
                     if (uiState.certificates.isEmpty()) {
                         item {
                             Text(
-                                text = "Aún no tienes certificados emitidos.",
-                                modifier = Modifier.padding(vertical = 24.dp),
+                                text = bvText("Aún no tienes certificados emitidos."),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 24.dp),
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -356,19 +396,22 @@ fun LogrosCertificadosScreen(
 fun BadgeCard(badge: GamificationBadge) {
     Card(
         modifier = Modifier.width(140.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
-            containerColor = if (badge.isUnlocked) Color(0xFFFFF8E1) else Color(0xFFF5F5F5)
+            containerColor = if (badge.isUnlocked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = if (badge.isUnlocked) "🏅" else "🔒",
-                fontSize = 28.sp
+            Icon(
+                imageVector = if (badge.isUnlocked) Icons.Outlined.Verified else Icons.Outlined.Lock,
+                contentDescription = badge.name,
+                tint = if (badge.isUnlocked) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(28.dp)
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -376,7 +419,7 @@ fun BadgeCard(badge: GamificationBadge) {
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center,
-                color = if (badge.isUnlocked) Color(0xFFE65100) else Color.Gray,
+                color = if (badge.isUnlocked) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -384,7 +427,7 @@ fun BadgeCard(badge: GamificationBadge) {
                 text = badge.description,
                 fontSize = 10.sp,
                 textAlign = TextAlign.Center,
-                color = Color.DarkGray,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2
             )
         }
@@ -399,9 +442,10 @@ fun CertificateCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -416,12 +460,12 @@ fun CertificateCard(
                     modifier = Modifier.weight(1f)
                 )
                 Surface(
-                    color = Color(0xFFE8F5E9),
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
                         text = "${certificate.accreditedHours} hrs",
-                        color = Color(0xFF2E7D32),
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -431,7 +475,7 @@ fun CertificateCard(
 
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Entidad: ${certificate.organizationName} • ${certificate.issuedAt}",
+                text = "${certificate.organizationName} · ${certificate.issuedAt}",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -441,7 +485,7 @@ fun CertificateCard(
                 text = "Hash: ${certificate.verificationHash.take(18)}...",
                 fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -455,16 +499,19 @@ fun CertificateCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("Evaluar ONG", fontSize = 12.sp)
+                    Text(bvText("Evaluar ONG"), fontSize = 12.sp)
                 }
 
                 Button(
                     onClick = onViewDetail,
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF014F92)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BvUi.action,
+                        contentColor = BvUi.actionText
+                    ),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("Ver Diploma", fontSize = 12.sp)
+                    Text(bvText("Ver Diploma"), fontSize = 12.sp)
                 }
             }
         }
@@ -478,8 +525,10 @@ fun HistoryCvCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
@@ -489,22 +538,22 @@ fun HistoryCvCard(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "${history.organizationName} • Acreditó ${history.accreditedHours} horas sociales",
+                text = "${history.organizationName} · ${history.accreditedHours} hrs",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Emisión: ${history.issuedAt} | Verificado en Blockchain",
+                text = "${history.issuedAt} · SHA-256 + HMAC",
                 fontSize = 11.sp,
-                color = Color(0xFF2E7D32)
+                color = MaterialTheme.colorScheme.tertiary
             )
             Spacer(modifier = Modifier.height(8.dp))
             TextButton(
                 onClick = onViewDetail,
                 contentPadding = PaddingValues(0.dp)
             ) {
-                Text("Ver Registro Oficial y Hash SHA-256", fontSize = 12.sp)
+                Text(bvText("Ver Registro Oficial y Hash SHA-256"), fontSize = 12.sp)
             }
         }
     }

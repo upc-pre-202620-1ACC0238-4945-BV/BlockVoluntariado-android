@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.notifications.presentation.preferences
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.blockvoluntariado.core.ui.theme.BvUi
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -62,14 +65,17 @@ fun NotificationPreferencesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Preferencias de Alertas", fontWeight = FontWeight.Bold) },
+                title = { Text(bvText("Preferencias de Alertas"), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(imageVector = west, contentDescription = "Volver")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = BvUi.header,
+                    titleContentColor = BvUi.headerText,
+                    navigationIconContentColor = BvUi.headerText,
+                    actionIconContentColor = BvUi.headerText
                 )
             )
         }
@@ -88,7 +94,7 @@ fun NotificationPreferencesScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Configura cómo y cuándo deseas enterarte de cambios en tus postulaciones, actividades de campo y certificados digitales emitidos.",
+                        text = bvText("Configura cómo y cuándo deseas enterarte de cambios en tus postulaciones, actividades de campo y certificados digitales emitidos."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -130,7 +136,7 @@ fun NotificationPreferencesScreen(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text("Guardar Preferencias")
+                    Text(bvText("Guardar Preferencias"))
                 }
             }
         }

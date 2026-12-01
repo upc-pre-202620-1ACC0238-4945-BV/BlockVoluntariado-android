@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.application.presentation.dialog
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,7 +37,7 @@ fun PostulacionDialog(
         onDismissRequest = onDismissRequest,
         title = {
             Text(
-                text = "Postular a Voluntariado",
+                text = bvText("Postular a Voluntariado"),
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp
             )
@@ -43,7 +45,7 @@ fun PostulacionDialog(
         text = {
             Column {
                 Text(
-                    text = "¿Deseas postularte a '$convocatoriaTitle'?",
+                    text = bvText("¿Deseas postularte a '$convocatoriaTitle'?"),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -53,8 +55,8 @@ fun PostulacionDialog(
                 OutlinedTextField(
                     value = motivation,
                     onValueChange = { motivation = it },
-                    label = { Text("Motivación (opcional)") },
-                    placeholder = { Text("¿Por qué te interesa esta causa?") },
+                    label = { Text(bvText("Motivación (opcional)")) },
+                    placeholder = { Text(bvText("¿Por qué te interesa esta causa?")) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     maxLines = 3
@@ -70,7 +72,7 @@ fun PostulacionDialog(
                 if (isLoading) {
                     CircularProgressIndicator(strokeWidth = 2.dp)
                 } else {
-                    Text("Confirmar Postulación")
+                    Text(bvText("Confirmar Postulación"))
                 }
             }
         },
@@ -79,7 +81,7 @@ fun PostulacionDialog(
                 onClick = onDismissRequest,
                 enabled = !isLoading
             ) {
-                Text("Cancelar")
+                Text(bvText("Cancelar"))
             }
         }
     )

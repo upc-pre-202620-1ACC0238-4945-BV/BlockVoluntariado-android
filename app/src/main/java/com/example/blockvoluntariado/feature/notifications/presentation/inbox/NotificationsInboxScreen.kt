@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.notifications.presentation.inbox
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +20,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.blockvoluntariado.core.ui.theme.BvUi
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -74,7 +82,7 @@ fun NotificationsInboxScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Notificaciones",
+                        text = bvText("Notificaciones"),
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp
                     )
@@ -89,7 +97,7 @@ fun NotificationsInboxScreen(
                 },
                 actions = {
                     TextButton(onClick = { viewModel.markAllAsRead() }) {
-                        Text("Leer todas", fontSize = 12.sp)
+                        Text(bvText("Leer todas"), fontSize = 12.sp)
                     }
                     IconButton(onClick = onNavigateToPreferences) {
                         Icon(
@@ -99,7 +107,10 @@ fun NotificationsInboxScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = BvUi.header,
+                    titleContentColor = BvUi.headerText,
+                    navigationIconContentColor = BvUi.headerText,
+                    actionIconContentColor = BvUi.headerText
                 )
             )
         },
@@ -120,7 +131,7 @@ fun NotificationsInboxScreen(
                 FilterChip(
                     selected = !uiState.filterUnreadOnly,
                     onClick = { viewModel.toggleFilter(false) },
-                    label = { Text("Todas") }
+                    label = { Text(bvText("Todas")) }
                 )
                 FilterChip(
                     selected = uiState.filterUnreadOnly,
@@ -207,21 +218,23 @@ fun NotificationItemCard(
                 modifier = Modifier.size(38.dp),
                 shape = CircleShape,
                 color = when (notification.type) {
-                    NotificationType.POSTULACION_STATUS -> Color(0xFFE3F2FD)
-                    NotificationType.ACTIVIDAD_RECORDATORIO -> Color(0xFFFFF3E0)
-                    NotificationType.CERTIFICADO_EMITIDO -> Color(0xFFE8F5E9)
-                    NotificationType.SISTEMA -> Color(0xFFECEFF1)
+                    NotificationType.POSTULACION_STATUS -> MaterialTheme.colorScheme.primaryContainer
+                    NotificationType.ACTIVIDAD_RECORDATORIO -> MaterialTheme.colorScheme.secondaryContainer
+                    NotificationType.CERTIFICADO_EMITIDO -> MaterialTheme.colorScheme.tertiaryContainer
+                    NotificationType.SISTEMA -> MaterialTheme.colorScheme.surfaceVariant
                 }
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = when (notification.type) {
-                            NotificationType.POSTULACION_STATUS -> "📋"
-                            NotificationType.ACTIVIDAD_RECORDATORIO -> "🗓️"
-                            NotificationType.CERTIFICADO_EMITIDO -> "🎓"
-                            NotificationType.SISTEMA -> "🔔"
+                    Icon(
+                        imageVector = when (notification.type) {
+                            NotificationType.POSTULACION_STATUS -> Icons.Outlined.Assignment
+                            NotificationType.ACTIVIDAD_RECORDATORIO -> Icons.Outlined.Event
+                            NotificationType.CERTIFICADO_EMITIDO -> Icons.Outlined.WorkspacePremium
+                            NotificationType.SISTEMA -> Icons.Outlined.Notifications
                         },
-                        fontSize = 18.sp
+                        contentDescription = notification.title,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -245,7 +258,7 @@ fun NotificationItemCard(
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
-                                .background(Color(0xFF014F92), CircleShape)
+                                .background(MaterialTheme.colorScheme.primary, CircleShape)
                         )
                     }
                 }
@@ -261,9 +274,9 @@ fun NotificationItemCard(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "${notification.type.displayName} • ${notification.sentAt}",
+                    text = bvText("${notification.type.displayName} • ${notification.sentAt}"),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

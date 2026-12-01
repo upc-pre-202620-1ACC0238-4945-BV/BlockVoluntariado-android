@@ -1,6 +1,7 @@
 
 package com.example.blockvoluntariado.feature.volunteerProfile.presentation
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -38,14 +39,22 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-private val ProfileBlue = Color(0xFF014F92)
-private val ProfileOrange = Color(0xFFFE6802)
-private val ProfileBackground = Color(0xFFF5F7FA)
-private val ProfileBorder = Color(0xFFD9E1E8)
-private val ProfileText = Color(0xFF17202A)
-private val ProfileSecondaryText = Color(0xFF667085)
-private val ProfileSuccess = Color(0xFF16A34A)
-private val ProfileError = Color(0xFFDC2626)
+private val ProfileBlue: Color
+    @Composable get() = MaterialTheme.colorScheme.primary
+private val ProfileOrange: Color
+    @Composable get() = MaterialTheme.colorScheme.secondary
+private val ProfileBackground: Color
+    @Composable get() = MaterialTheme.colorScheme.background
+private val ProfileBorder: Color
+    @Composable get() = MaterialTheme.colorScheme.outlineVariant
+private val ProfileText: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurface
+private val ProfileSecondaryText: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+private val ProfileSuccess: Color
+    @Composable get() = MaterialTheme.colorScheme.tertiary
+private val ProfileError: Color
+    @Composable get() = MaterialTheme.colorScheme.error
 
 @Composable
 fun DetailProfile(
@@ -89,14 +98,14 @@ fun DetailProfile(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = "Editar perfil",
+                text = bvText("Editar perfil"),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = ProfileBlue
             )
 
             Text(
-                text = "Mantén tus datos personales actualizados.",
+                text = bvText("Mantén tus datos personales actualizados."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = ProfileSecondaryText
             )
@@ -107,7 +116,7 @@ fun DetailProfile(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = MaterialTheme.colorScheme.surface
             ),
             border = BorderStroke(
                 width = 1.dp,
@@ -124,7 +133,7 @@ fun DetailProfile(
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 Text(
-                    text = "Información personal",
+                    text = bvText("Información personal"),
                     style = MaterialTheme.typography.titleMedium,
                     color = ProfileBlue,
                     fontWeight = FontWeight.Bold
@@ -135,7 +144,7 @@ fun DetailProfile(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Nombre",
+                        text = bvText("Nombre"),
                         style = MaterialTheme.typography.labelLarge,
                         color = ProfileText,
                         fontWeight = FontWeight.SemiBold
@@ -146,7 +155,7 @@ fun DetailProfile(
                         onValueChange = { firstName = it },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
-                            Text("Ingresa tu nombre")
+                            Text(bvText("Ingresa tu nombre"))
                         },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
@@ -159,7 +168,7 @@ fun DetailProfile(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Apellidos",
+                        text = bvText("Apellidos"),
                         style = MaterialTheme.typography.labelLarge,
                         color = ProfileText,
                         fontWeight = FontWeight.SemiBold
@@ -170,7 +179,7 @@ fun DetailProfile(
                         onValueChange = { lastName = it },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
-                            Text("Ingresa tus apellidos")
+                            Text(bvText("Ingresa tus apellidos"))
                         },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
@@ -186,7 +195,7 @@ fun DetailProfile(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFFEF2F2)
+                    containerColor = MaterialTheme.colorScheme.errorContainer
                 )
             ) {
                 Text(
@@ -204,7 +213,7 @@ fun DetailProfile(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFF0FDF4)
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer
                 )
             ) {
                 Text(
@@ -228,7 +237,7 @@ fun DetailProfile(
                 enabled = !state.isSaving
             ) {
                 Text(
-                    text = "Cancelar",
+                    text = bvText("Cancelar"),
                     color = ProfileBlue,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -249,7 +258,7 @@ fun DetailProfile(
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = ProfileOrange,
-                    contentColor = Color.White,
+                    contentColor = MaterialTheme.colorScheme.surface,
                     disabledContainerColor = ProfileOrange.copy(
                         alpha = 0.5f
                     )
@@ -258,12 +267,12 @@ fun DetailProfile(
                 if (state.isSaving) {
                     CircularProgressIndicator(
                         modifier = Modifier.height(20.dp),
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.surface,
                         strokeWidth = 2.dp
                     )
                 } else {
                     Text(
-                        text = "Guardar cambios",
+                        text = bvText("Guardar cambios"),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -283,8 +292,8 @@ private fun profileFieldColors() =
         cursorColor = ProfileBlue,
         focusedTextColor = ProfileText,
         unfocusedTextColor = ProfileText,
-        focusedContainerColor = Color.White,
-        unfocusedContainerColor = Color.White,
+        focusedContainerColor = MaterialTheme.colorScheme.surface,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
         focusedPlaceholderColor = ProfileSecondaryText,
         unfocusedPlaceholderColor = ProfileSecondaryText
     )

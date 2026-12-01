@@ -1,8 +1,11 @@
 package com.example.blockvoluntariado.feature.authOnboarding.presentation.recovery
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +22,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import com.example.blockvoluntariado.core.ui.theme.AppearanceControls
+import com.example.blockvoluntariado.core.ui.theme.BvUi
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +46,13 @@ fun PasswordRecoveryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Scaffold { innerPadding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.End) { AppearanceControls() }
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -52,14 +63,14 @@ fun PasswordRecoveryScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Recuperar Contraseña",
+                text = bvText("Recuperar Contraseña"),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = "Ingresa tu correo registrado y te enviaremos instrucciones para restablecer tu contraseña",
+                text = bvText("Ingresa tu correo registrado y te enviaremos instrucciones para restablecer tu contraseña"),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -111,11 +122,11 @@ fun PasswordRecoveryScreen(
             OutlinedTextField(
                 value = uiState.email,
                 onValueChange = viewModel::onEmailChange,
-                label = { Text("Correo Electrónico") },
-                placeholder = { Text("ejemplo@upc.edu.pe") },
+                label = { Text(bvText("Correo Electrónico")) },
+                placeholder = { Text(bvText("ejemplo@upc.edu.pe")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(10.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
             )
 
@@ -137,7 +148,7 @@ fun PasswordRecoveryScreen(
                     )
                 } else {
                     Text(
-                        text = "Enviar Enlace",
+                        text = bvText("Enviar Enlace"),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -147,7 +158,7 @@ fun PasswordRecoveryScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Volver al inicio de sesión",
+                text = bvText("Volver al inicio de sesión"),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,

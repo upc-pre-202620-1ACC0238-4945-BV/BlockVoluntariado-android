@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.application.presentation.my_applications
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.blockvoluntariado.core.ui.theme.BvUi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -74,13 +77,16 @@ fun MisPostulacionesScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Mis Postulaciones",
+                        text = bvText("Mis Postulaciones"),
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = BvUi.header,
+                    titleContentColor = BvUi.headerText,
+                    navigationIconContentColor = BvUi.headerText,
+                    actionIconContentColor = BvUi.headerText
                 )
             )
         },
@@ -102,27 +108,27 @@ fun MisPostulacionesScreen(
                 FilterChip(
                     selected = uiState.selectedStatus == null,
                     onClick = { viewModel.filterByStatus(null) },
-                    label = { Text("Todas") }
+                    label = { Text(bvText("Todas")) }
                 )
                 FilterChip(
                     selected = uiState.selectedStatus == EstadoPostulacion.PENDIENTE,
                     onClick = { viewModel.filterByStatus(EstadoPostulacion.PENDIENTE) },
-                    label = { Text("Pendientes") }
+                    label = { Text(bvText("Pendientes")) }
                 )
                 FilterChip(
                     selected = uiState.selectedStatus == EstadoPostulacion.ACEPTADA,
                     onClick = { viewModel.filterByStatus(EstadoPostulacion.ACEPTADA) },
-                    label = { Text("Aceptadas") }
+                    label = { Text(bvText("Aceptadas")) }
                 )
                 FilterChip(
                     selected = uiState.selectedStatus == EstadoPostulacion.RECHAZADA,
                     onClick = { viewModel.filterByStatus(EstadoPostulacion.RECHAZADA) },
-                    label = { Text("Rechazadas") }
+                    label = { Text(bvText("Rechazadas")) }
                 )
                 FilterChip(
                     selected = uiState.selectedStatus == EstadoPostulacion.CANCELADA,
                     onClick = { viewModel.filterByStatus(EstadoPostulacion.CANCELADA) },
-                    label = { Text("Canceladas") }
+                    label = { Text(bvText("Canceladas")) }
                 )
             }
 
@@ -148,7 +154,7 @@ fun MisPostulacionesScreen(
                             verticalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "No tienes postulaciones en este estado",
+                                text = bvText("No tienes postulaciones en este estado"),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -156,7 +162,7 @@ fun MisPostulacionesScreen(
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                text = "Explora el catálogo de convocatorias y postula a las causas que te apasionen.",
+                                text = bvText("Explora el catálogo de convocatorias y postula a las causas que te apasionen."),
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.outline,
                                 textAlign = TextAlign.Center
@@ -188,8 +194,8 @@ fun MisPostulacionesScreen(
     if (applicationToCancel != null) {
         AlertDialog(
             onDismissRequest = { applicationToCancel = null },
-            title = { Text("¿Cancelar postulación?") },
-            text = { Text("¿Estás seguro de que deseas retirar tu postulación a '${applicationToCancel!!.convocatoriaTitle}'?") },
+            title = { Text(bvText("¿Cancelar postulación?")) },
+            text = { Text(bvText("¿Estás seguro de que deseas retirar tu postulación a '${applicationToCancel!!.convocatoriaTitle}'?")) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -201,12 +207,12 @@ fun MisPostulacionesScreen(
                         containerColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("Sí, cancelar")
+                    Text(bvText("Sí, cancelar"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { applicationToCancel = null }) {
-                    Text("Volver")
+                    Text(bvText("Volver"))
                 }
             }
         )
@@ -250,7 +256,7 @@ fun PostulacionCard(
             Spacer(Modifier.height(10.dp))
 
             Text(
-                text = "Fecha de postulación: ${postulacion.appliedAt}",
+                text = bvText("Fecha de postulación: ${postulacion.appliedAt}"),
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -263,7 +269,7 @@ fun PostulacionCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Motivo: ${postulacion.rejectionReason}",
+                        text = bvText("Motivo: ${postulacion.rejectionReason}"),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.padding(8.dp)
@@ -279,7 +285,7 @@ fun PostulacionCard(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        text = "Cancelar Postulación",
+                        text = bvText("Cancelar Postulación"),
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -292,10 +298,10 @@ fun PostulacionCard(
 @Composable
 fun StatusBadge(status: EstadoPostulacion) {
     val (bgColor, textColor) = when (status) {
-        EstadoPostulacion.ACEPTADA -> Color(0xFFE8F5E9) to Color(0xFF2E7D32)
-        EstadoPostulacion.PENDIENTE -> Color(0xFFFFF3E0) to Color(0xFFE65100)
-        EstadoPostulacion.RECHAZADA -> Color(0xFFFFEBEE) to Color(0xFFC62828)
-        EstadoPostulacion.CANCELADA -> Color(0xFFECEFF1) to Color(0xFF546E7A)
+        EstadoPostulacion.ACEPTADA -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+        EstadoPostulacion.PENDIENTE -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        EstadoPostulacion.RECHAZADA -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        EstadoPostulacion.CANCELADA -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     Surface(

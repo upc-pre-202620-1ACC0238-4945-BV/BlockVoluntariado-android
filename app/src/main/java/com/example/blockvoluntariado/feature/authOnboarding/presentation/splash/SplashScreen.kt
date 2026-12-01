@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.authOnboarding.presentation.splash
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -73,7 +75,7 @@ fun SplashScreen(
                     .size(110.dp)
                     .clip(RoundedCornerShape(32.dp)),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.White.copy(alpha = 0.25f)
+                    containerColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.25f)
                 )
             ) {
                 Box(
@@ -81,10 +83,10 @@ fun SplashScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "BV",
+                        text = bvText("BV"),
                         fontSize = 46.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
             }
@@ -92,18 +94,18 @@ fun SplashScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "BlockVoluntariado",
+                text = bvText("BlockVoluntariado"),
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onPrimary
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "Conectando Jóvenes con Impacto Social",
+                text = bvText("Conectando Jóvenes con Impacto Social"),
                 fontSize = 14.sp,
-                color = Color.White.copy(alpha = 0.85f),
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                 fontWeight = FontWeight.Medium
             )
         }

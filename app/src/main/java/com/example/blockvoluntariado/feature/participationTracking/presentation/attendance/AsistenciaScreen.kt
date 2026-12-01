@@ -1,5 +1,7 @@
 package com.example.blockvoluntariado.feature.participationTracking.presentation.attendance
 
+import com.example.blockvoluntariado.core.ui.theme.bvText
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -75,9 +79,9 @@ fun AsistenciaScreen(
     if (showConfirmCompleteDialog) {
         AlertDialog(
             onDismissRequest = { showConfirmCompleteDialog = false },
-            title = { Text("Finalizar Jornada") },
+            title = { Text(bvText("Finalizar Jornada")) },
             text = {
-                Text("¿Confirmas que la actividad ha culminado? Esto acreditará oficialmente las horas de voluntariado y emitirá el registro de participación.")
+                Text(bvText("¿Confirmas que la actividad ha culminado? Esto acreditará oficialmente las horas de voluntariado y emitirá el registro de participación."))
             },
             confirmButton = {
                 Button(
@@ -85,14 +89,14 @@ fun AsistenciaScreen(
                         showConfirmCompleteDialog = false
                         viewModel.completeActividad()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onTertiaryContainer)
                 ) {
-                    Text("Confirmar y Acreditar")
+                    Text(bvText("Confirmar y Acreditar"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmCompleteDialog = false }) {
-                    Text("Cancelar")
+                    Text(bvText("Cancelar"))
                 }
             }
         )
@@ -101,7 +105,7 @@ fun AsistenciaScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Control de Asistencia", fontWeight = FontWeight.Bold) },
+                title = { Text(bvText("Control de Asistencia"), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -139,9 +143,9 @@ fun AsistenciaScreen(
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Guardando...")
+                            Text(bvText("Guardando..."))
                         } else {
-                            Text("Guardar Asistencias en Campo", fontWeight = FontWeight.SemiBold)
+                            Text(bvText("Guardar Asistencias en Campo"), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -194,11 +198,11 @@ fun AsistenciaScreen(
 
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Lugar: ${actividad.lugar}",
+                                    text = bvText("Lugar: ${actividad.lugar}"),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                                 Text(
-                                    text = "Fecha: ${actividad.fechaActividad}",
+                                    text = bvText("Fecha: ${actividad.fechaActividad}"),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
 
@@ -211,11 +215,11 @@ fun AsistenciaScreen(
                                             onClick = { viewModel.startActividad() },
                                             modifier = Modifier.fillMaxWidth(),
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = Color(0xFFE65100)
+                                                containerColor = MaterialTheme.colorScheme.onSecondaryContainer
                                             ),
                                             shape = RoundedCornerShape(10.dp)
                                         ) {
-                                            Text("Iniciar Actividad (Pase de Lista)")
+                                            Text(bvText("Iniciar Actividad (Pase de Lista)"))
                                         }
                                     }
                                     EstadoActividad.EN_CURSO -> {
@@ -223,25 +227,36 @@ fun AsistenciaScreen(
                                             onClick = { showConfirmCompleteDialog = true },
                                             modifier = Modifier.fillMaxWidth(),
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = Color(0xFF2E7D32)
+                                                containerColor = MaterialTheme.colorScheme.onTertiaryContainer
                                             ),
                                             shape = RoundedCornerShape(10.dp)
                                         ) {
-                                            Text("Finalizar Jornada y Acreditar Horas")
+                                            Text(bvText("Finalizar Jornada y Acreditar Horas"))
                                         }
                                     }
                                     EstadoActividad.COMPLETADA -> {
                                         Surface(
-                                            color = Color(0xFFE8F5E9),
+                                            color = MaterialTheme.colorScheme.tertiaryContainer,
                                             shape = RoundedCornerShape(8.dp),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
-                                            Text(
-                                                text = "✓ Actividad culminada con éxito y horas certificadas.",
-                                                color = Color(0xFF2E7D32),
-                                                fontWeight = FontWeight.SemiBold,
-                                                modifier = Modifier.padding(12.dp)
-                                            )
+                                            Row(
+                                                modifier = Modifier.padding(12.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.CheckCircle,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Text(
+                                                    text = bvText("Actividad culminada con éxito y horas certificadas."),
+                                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                            }
                                         }
                                     }
                                     EstadoActividad.CANCELADA -> {}
@@ -253,7 +268,7 @@ fun AsistenciaScreen(
 
                 item {
                     Text(
-                        text = "Participantes (${uiState.participants.size})",
+                        text = bvText("Participantes (${uiState.participants.size})"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -309,7 +324,7 @@ fun ParticipantAttendanceCard(
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Text(
-                        text = "ID: ${participant.volunteerId} | Postulación #${participant.postulacionId}",
+                        text = bvText("ID: ${participant.volunteerId} | Postulación #${participant.postulacionId}"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -319,7 +334,7 @@ fun ParticipantAttendanceCard(
                     Text(
                         text = if (participant.isPresent) "Presente" else "Ausente",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (participant.isPresent) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+                        color = if (participant.isPresent) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -339,7 +354,7 @@ fun ParticipantAttendanceCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Horas a certificar:",
+                        text = bvText("Horas a certificar:"),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -353,11 +368,11 @@ fun ParticipantAttendanceCard(
                             modifier = Modifier.size(36.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
-                            Text("-", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(bvText("-"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
 
                         Text(
-                            text = "${participant.certifiedHours} hrs",
+                            text = bvText("${participant.certifiedHours} hrs"),
                             modifier = Modifier.padding(horizontal = 12.dp),
                             fontWeight = FontWeight.Bold
                         )
@@ -372,7 +387,7 @@ fun ParticipantAttendanceCard(
                             modifier = Modifier.size(36.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
-                            Text("+", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(bvText("+"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -383,8 +398,8 @@ fun ParticipantAttendanceCard(
                     value = participant.supervisorNotes ?: "",
                     onValueChange = { if (isEditable) onNotesChanged(it) },
                     enabled = isEditable,
-                    label = { Text("Notas de supervisión / desempeño") },
-                    placeholder = { Text("Ej. Excelente puntualidad y liderazgo") },
+                    label = { Text(bvText("Notas de supervisión / desempeño")) },
+                    placeholder = { Text(bvText("Ej. Excelente puntualidad y liderazgo")) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     singleLine = true

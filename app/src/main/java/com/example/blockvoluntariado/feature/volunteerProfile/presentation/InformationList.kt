@@ -4,6 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import com.example.blockvoluntariado.core.ui.theme.BvBadge
+import com.example.blockvoluntariado.core.ui.theme.bvText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +38,30 @@ fun InformationList(
         modifier = modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Mi información", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        // Figma 04: resumen del perfil con avatar e insignia (Flat UI).
+        Surface(shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.surface) {
+            Row(modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                    androidx.compose.foundation.layout.Box(Modifier.size(65.dp), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Person,
+                            contentDescription = bvText("Foto de perfil"),
+                            modifier = Modifier.size(32.dp),
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+                androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
+                Column {
+                    Text(bvText("${volunteer.name.firstName} ${volunteer.name.lastName}"),
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface)
+                    BvBadge(bvText("Voluntario activo"), isBlue = true)
+                }
+            }
+        }
 
         InformationCard(title = "Información del perfil", onEdit = onEditProfile) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -55,7 +89,7 @@ fun InformationList(
                     modifier = Modifier.fillMaxWidth(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
                 ) {
-                    Text("Ver Diplomas y Logros Blockchain")
+                    Text(bvText("Ver Diplomas y Logros"))
                 }
             }
         }
@@ -66,7 +100,7 @@ fun InformationList(
                 modifier = Modifier.fillMaxWidth(),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
             ) {
-                Text("Bandeja de Notificaciones y Alertas")
+                Text(bvText("Bandeja de Notificaciones y Alertas"))
             }
         }
     }
@@ -75,7 +109,7 @@ fun InformationList(
 @Composable
 private fun InformationRow(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(bvText(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyLarge)
     }
 }

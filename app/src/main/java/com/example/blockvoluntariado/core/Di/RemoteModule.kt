@@ -1,6 +1,8 @@
 package com.example.blockvoluntariado.core.Di
 
 import android.content.Context
+import com.example.blockvoluntariado.core.external.NominatimService
+import com.example.blockvoluntariado.core.network.ApiConstants
 import com.example.blockvoluntariado.core.network.AuthInterceptor
 import com.example.blockvoluntariado.core.storage.TokenManager
 import com.example.blockvoluntariado.feature.authOnboarding.infrastructure.remote.AuthService
@@ -15,13 +17,12 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
+import javax.inject.Named
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 object RemoteModule {
-
-    private const val BASE_URL = "https://api.blockvoluntariado.com/api/"
 
     @Provides
     @Singleton
@@ -58,10 +59,31 @@ object RemoteModule {
         okHttpClient: OkHttpClient
     ): Retrofit {
         return Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(ApiConstants.BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
+    }
+
+    @Provides
+    @Singleton
+    @Named("nominatim")
+    fun provideNominatimRetrofit(): Retrofit {
+        val client = OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .build()
+        return Retrofit.Builder()
+            .baseUrl(ApiConstants.NOMINATIM_BASE_URL)
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideNominatimService(@Named("nominatim") retrofit: Retrofit): NominatimService {
+        return retrofit.create(NominatimService::class.java)
     }
 
     @Provides
