@@ -32,7 +32,17 @@ class MisPostulacionesViewModel @Inject constructor(
     fun loadApplications() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val volunteerId = tokenManager.volunteerIdFlow.firstOrNull() ?: 1L
+            val volunteerId = tokenManager.volunteerIdFlow.firstOrNull()
+            if (volunteerId == null || volunteerId <= 0L) {
+                _uiState.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        applications = emptyList(),
+                        filteredApplications = emptyList()
+                    )
+                }
+                return@launch
+            }
             val result = getMyApplicationsUseCase(volunteerId)
             result.onSuccess { list ->
                 _uiState.update { state ->

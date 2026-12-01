@@ -72,7 +72,7 @@ private val DetailRed: Color
 fun ConvocatoriaDetailScreen(
     convocatoriaId: Int,
     onBack: (() -> Unit)? = null,
-    onPostular: ((convocatoriaId: Int, motivation: String, onDone: () -> Unit) -> Unit)? = null,
+    onPostular: ((convocatoriaId: Int, motivation: String, onDone: () -> Unit, onError: (String) -> Unit) -> Unit)? = null,
     onNavigateToApplications: (() -> Unit)? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -84,6 +84,7 @@ fun ConvocatoriaDetailScreen(
     var showApplyDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var isApplying by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var hasApplied by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var applyError by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
 
     Scaffold(
         containerColor = DetailBackground
@@ -446,6 +447,15 @@ fun ConvocatoriaDetailScreen(
 
                         Spacer(Modifier.height(16.dp))
 
+                        if (!applyError.isNullOrBlank()) {
+                            Text(
+                                text = applyError!!,
+                                color = DetailRed,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            )
+                        }
+
                         if (showApplyDialog) {
                             com.example.blockvoluntariado.feature.application.presentation.dialog.PostulacionDialog(
                                 convocatoriaTitle = convocatoria.title,
@@ -453,12 +463,22 @@ fun ConvocatoriaDetailScreen(
                                 onDismissRequest = { showApplyDialog = false },
                                 onConfirm = { motivation ->
                                     isApplying = true
+                                    applyError = null
                                     if (onPostular != null) {
-                                        onPostular(convocatoriaId, motivation) {
-                                            isApplying = false
-                                            showApplyDialog = false
-                                            hasApplied = true
-                                        }
+                                        onPostular(
+                                            convocatoriaId,
+                                            motivation,
+                                            {
+                                                isApplying = false
+                                                showApplyDialog = false
+                                                hasApplied = true
+                                            },
+                                            { err ->
+                                                isApplying = false
+                                                showApplyDialog = false
+                                                applyError = err
+                                            }
+                                        )
                                     } else {
                                         isApplying = false
                                         showApplyDialog = false

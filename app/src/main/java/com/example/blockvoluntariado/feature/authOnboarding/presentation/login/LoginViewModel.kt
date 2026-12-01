@@ -34,8 +34,8 @@ class LoginViewModel @Inject constructor(
     fun fillDemoCredentials() {
         _uiState.update {
             it.copy(
-                emailOrUsername = "estudiante@upc.edu.pe",
-                password = "password123",
+                emailOrUsername = "student@upc.edu.pe",
+                password = "Student123!",
                 errorMessage = null
             )
         }

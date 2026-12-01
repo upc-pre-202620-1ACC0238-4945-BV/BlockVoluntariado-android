@@ -70,6 +70,8 @@ class TokenManager @Inject constructor(
             prefs[KEY_ROLE] = role
             if (volunteerId != null) {
                 prefs[KEY_VOLUNTEER_ID] = volunteerId
+            } else {
+                prefs.remove(KEY_VOLUNTEER_ID)
             }
         }
     }

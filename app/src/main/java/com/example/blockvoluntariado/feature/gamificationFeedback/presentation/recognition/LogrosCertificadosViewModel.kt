@@ -139,12 +139,12 @@ class LogrosCertificadosViewModel @Inject constructor(
                         statusMessage = "Evaluación de $score estrellas enviada con éxito."
                     )
                 }
-            }.onFailure {
+            }.onFailure { err ->
                 _uiState.update {
                     it.copy(
                         isReviewDialogVisible = false,
                         reviewTargetId = null,
-                        statusMessage = "Evaluación registrada localmente."
+                        statusMessage = err.message ?: "No se pudo enviar la evaluación."
                     )
                 }
             }

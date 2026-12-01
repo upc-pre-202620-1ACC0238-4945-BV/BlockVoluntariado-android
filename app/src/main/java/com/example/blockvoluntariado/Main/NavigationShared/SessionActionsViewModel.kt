@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -20,6 +21,14 @@ class SessionActionsViewModel @Inject constructor(
     private val logoutUseCase: LogoutUseCase,
     tokenManager: TokenManager
 ) : ViewModel() {
+
+    val isOrganization = tokenManager.roleFlow
+        .map { it.equals("ROLE_ORGANIZATION", ignoreCase = true) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    val currentUsername = tokenManager.usernameFlow
+        .map { it.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     val currentVolunteerId = combine(
         tokenManager.volunteerIdFlow,

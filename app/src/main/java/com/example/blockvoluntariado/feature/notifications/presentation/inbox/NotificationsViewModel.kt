@@ -59,13 +59,20 @@ class NotificationsViewModel @Inject constructor(
     fun markAsRead(notificationId: Long) {
         viewModelScope.launch {
             markNotificationAsReadUseCase(notificationId)
-            _uiState.update { state ->
-                val updated = state.notifications.map { notif ->
-                    if (notif.id == notificationId) notif.copy(isRead = true)
-                    else notif
+                .onSuccess {
+                    _uiState.update { state ->
+                        val updated = state.notifications.map { notif ->
+                            if (notif.id == notificationId) notif.copy(isRead = true)
+                            else notif
+                        }
+                        state.copy(notifications = updated)
+                    }
                 }
-                state.copy(notifications = updated)
-            }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(statusMessage = err.message ?: "No se pudo marcar la notificación como leída")
+                    }
+                }
         }
     }
 
@@ -73,10 +80,17 @@ class NotificationsViewModel @Inject constructor(
         viewModelScope.launch {
             val userId = tokenManager.userIdFlow.first() ?: 1L
             markAllNotificationsAsReadUseCase(userId)
-            _uiState.update { state ->
-                val updated = state.notifications.map { it.copy(isRead = true) }
-                state.copy(notifications = updated, statusMessage = "Todas las notificaciones marcadas como leídas")
-            }
+                .onSuccess {
+                    _uiState.update { state ->
+                        val updated = state.notifications.map { it.copy(isRead = true) }
+                        state.copy(notifications = updated, statusMessage = "Todas las notificaciones marcadas como leídas")
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(statusMessage = err.message ?: "No se pudieron marcar todas como leídas")
+                    }
+                }
         }
     }
 

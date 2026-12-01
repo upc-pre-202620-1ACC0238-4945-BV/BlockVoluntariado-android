@@ -34,6 +34,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun ProfileHomeScreen(
     volunteerId: Int = 1,
+    isOrganization: Boolean = false,
+    organizationEmail: String = "",
     viewModel: ProfileHomeViewModel = hiltViewModel(),
 
     onNavigateToProfileEdit: (Int) -> Unit,
@@ -52,8 +54,10 @@ fun ProfileHomeScreen(
     // Obtener los datos actuales del voluntario
     val state = viewModel.state.collectAsStateWithLifecycle().value
 
-    LaunchedEffect(volunteerId) {
-        viewModel.loadVolunteer(volunteerId)
+    LaunchedEffect(volunteerId, isOrganization) {
+        if (!isOrganization) {
+            viewModel.loadVolunteer(volunteerId)
+        }
     }
 
     // Controlar la ventana de confirmación
@@ -123,6 +127,24 @@ fun ProfileHomeScreen(
         ) {
 
             when {
+
+                isOrganization -> {
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = bvText("Cuenta Organización / ONG"),
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Text(
+                            text = organizationEmail.ifBlank { "ONG Registrada" },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                }
 
                 // Mostrar indicador mientras cargan los datos
                 state.isLoading -> {

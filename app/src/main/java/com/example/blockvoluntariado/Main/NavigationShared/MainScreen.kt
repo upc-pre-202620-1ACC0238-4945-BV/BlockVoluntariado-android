@@ -54,6 +54,12 @@ fun MainScreen(
     val actualVolunteerId by
     sessionActions.currentVolunteerId.collectAsStateWithLifecycle()
 
+    val isOrganization by
+    sessionActions.isOrganization.collectAsStateWithLifecycle()
+
+    val currentUsername by
+    sessionActions.currentUsername.collectAsStateWithLifecycle()
+
     // Verificar si se está cerrando la sesión
     val isSigningOut by
     sessionActions.isSigningOut.collectAsStateWithLifecycle()
@@ -187,6 +193,9 @@ fun MainScreen(
                     } else {
                         currentVolunteerId
                     },
+
+                    isOrganization = isOrganization,
+                    organizationEmail = currentUsername,
 
                     // Cerrar sesión
                     onLogout = {

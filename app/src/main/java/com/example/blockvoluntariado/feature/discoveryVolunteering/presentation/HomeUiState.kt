@@ -17,6 +17,7 @@ data class HomeUiState(
     val isOrganization: Boolean = false,
     val showCreateDialog: Boolean = false,
     val isCreating: Boolean = false,
+    val createErrorMessage: String? = null,
     val geocodingStatus: String? = null,
     val resolvedCoords: Pair<Double, Double>? = null
 )

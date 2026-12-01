@@ -36,6 +36,7 @@ import java.time.LocalDate
 @Composable
 fun CreateConvocatoriaDialog(
     isCreating: Boolean,
+    errorMessage: String? = null,
     geocodingStatus: String?,
     resolvedCoords: Pair<Double, Double>?,
     onGeocodeAddress: (String) -> Unit,
@@ -147,6 +148,14 @@ fun CreateConvocatoriaDialog(
                         text = geocodingStatus,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                if (!errorMessage.isNullOrBlank()) {
+                    Text(
+                        text = errorMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
                     )
                 }
 

@@ -36,6 +36,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), OnNavigateToDetail: (
     if (state.showCreateDialog) {
         CreateConvocatoriaDialog(
             isCreating = state.isCreating,
+            errorMessage = state.createErrorMessage,
             geocodingStatus = state.geocodingStatus,
             resolvedCoords = state.resolvedCoords,
             onGeocodeAddress = viewModel::geocodeAddress,

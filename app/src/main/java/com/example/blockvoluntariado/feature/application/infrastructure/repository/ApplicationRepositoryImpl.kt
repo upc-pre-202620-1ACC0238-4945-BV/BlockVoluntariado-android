@@ -1,53 +1,15 @@
 package com.example.blockvoluntariado.feature.application.infrastructure.repository
 
-import com.example.blockvoluntariado.feature.application.domain.model.EstadoPostulacion
 import com.example.blockvoluntariado.feature.application.domain.model.Postulacion
 import com.example.blockvoluntariado.feature.application.domain.repository.ApplicationRepository
 import com.example.blockvoluntariado.feature.application.infrastructure.remote.ApplicationService
 import com.example.blockvoluntariado.feature.application.infrastructure.remote.dto.CreatePostulacionRequestDto
 import com.example.blockvoluntariado.feature.application.infrastructure.remote.dto.RejectPostulacionRequestDto
-import java.util.concurrent.CopyOnWriteArrayList
 import javax.inject.Inject
 
 class ApplicationRepositoryImpl @Inject constructor(
     private val service: ApplicationService
 ) : ApplicationRepository {
-
-    // In-memory backing store for demo/offline and instant UI reactivity
-    private val memoryStore = CopyOnWriteArrayList<Postulacion>().apply {
-        addAll(
-            listOf(
-                Postulacion(
-                    id = 101L,
-                    convocatoriaId = 1L,
-                    volunteerId = 1L,
-                    status = EstadoPostulacion.ACEPTADA,
-                    appliedAt = "2026-10-02",
-                    convocatoriaTitle = "Apoyo Escolar en San Juan de Lurigancho",
-                    volunteerName = "Sebastian Tavara"
-                ),
-                Postulacion(
-                    id = 102L,
-                    convocatoriaId = 2L,
-                    volunteerId = 1L,
-                    status = EstadoPostulacion.PENDIENTE,
-                    appliedAt = "2026-10-05",
-                    convocatoriaTitle = "Reforestación de Lomas de Amancaes",
-                    volunteerName = "Sebastian Tavara"
-                ),
-                Postulacion(
-                    id = 103L,
-                    convocatoriaId = 3L,
-                    volunteerId = 1L,
-                    status = EstadoPostulacion.RECHAZADA,
-                    rejectionReason = "Cupos completos para la jornada",
-                    appliedAt = "2026-09-28",
-                    convocatoriaTitle = "Campaña de Vacunación Animal",
-                    volunteerName = "Sebastian Tavara"
-                )
-            )
-        )
-    }
 
     override suspend fun applyToConvocatoria(
         convocatoriaId: Long,
@@ -60,35 +22,12 @@ class ApplicationRepositoryImpl @Inject constructor(
                 request = CreatePostulacionRequestDto(volunteerId = volunteerId)
             )
             if (response.isSuccessful && response.body() != null) {
-                val post = response.body()!!.toDomain()
-                memoryStore.add(0, post)
-                Result.success(post)
+                Result.success(response.body()!!.toDomain())
             } else {
-                // Fallback store
-                val newPost = Postulacion(
-                    id = System.currentTimeMillis(),
-                    convocatoriaId = convocatoriaId,
-                    volunteerId = volunteerId,
-                    status = EstadoPostulacion.PENDIENTE,
-                    appliedAt = "Hoy",
-                    convocatoriaTitle = "Convocatoria #$convocatoriaId",
-                    volunteerName = "Mi Perfil"
-                )
-                memoryStore.add(0, newPost)
-                Result.success(newPost)
+                Result.failure(Exception("No se pudo registrar la postulación (${response.code()})"))
             }
         } catch (e: Exception) {
-            val newPost = Postulacion(
-                id = System.currentTimeMillis(),
-                convocatoriaId = convocatoriaId,
-                volunteerId = volunteerId,
-                status = EstadoPostulacion.PENDIENTE,
-                appliedAt = "Hoy",
-                convocatoriaTitle = "Convocatoria #$convocatoriaId",
-                volunteerName = "Mi Perfil"
-            )
-            memoryStore.add(0, newPost)
-            Result.success(newPost)
+            Result.failure(e)
         }
     }
 
@@ -96,15 +35,12 @@ class ApplicationRepositoryImpl @Inject constructor(
         return try {
             val response = service.getPostulacionesByVolunteer(volunteerId)
             if (response.isSuccessful && response.body() != null) {
-                val apiList = response.body()!!.map { it.toDomain() }
-                // Merge api list with any new memory items
-                val combined = (apiList + memoryStore).distinctBy { it.id }
-                Result.success(combined)
+                Result.success(response.body()!!.map { it.toDomain() })
             } else {
-                Result.success(memoryStore.toList())
+                Result.failure(Exception("No se pudieron cargar las postulaciones (${response.code()})"))
             }
         } catch (e: Exception) {
-            Result.success(memoryStore.toList())
+            Result.failure(e)
         }
     }
 
@@ -114,12 +50,10 @@ class ApplicationRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!.map { it.toDomain() })
             } else {
-                val filtered = memoryStore.filter { it.convocatoriaId == convocatoriaId }
-                Result.success(filtered)
+                Result.failure(Exception("No se pudieron cargar los postulantes (${response.code()})"))
             }
         } catch (e: Exception) {
-            val filtered = memoryStore.filter { it.convocatoriaId == convocatoriaId }
-            Result.success(filtered)
+            Result.failure(e)
         }
     }
 
@@ -127,16 +61,12 @@ class ApplicationRepositoryImpl @Inject constructor(
         return try {
             val response = service.acceptPostulacion(postulacionId)
             if (response.isSuccessful && response.body() != null) {
-                val domain = response.body()!!.toDomain()
-                updateMemoryStatus(postulacionId, EstadoPostulacion.ACEPTADA)
-                Result.success(domain)
+                Result.success(response.body()!!.toDomain())
             } else {
-                val updated = updateMemoryStatus(postulacionId, EstadoPostulacion.ACEPTADA)
-                Result.success(updated ?: Postulacion(postulacionId, 1L, 1L, EstadoPostulacion.ACEPTADA))
+                Result.failure(Exception("No se pudo aceptar la postulación (${response.code()})"))
             }
         } catch (e: Exception) {
-            val updated = updateMemoryStatus(postulacionId, EstadoPostulacion.ACEPTADA)
-            Result.success(updated ?: Postulacion(postulacionId, 1L, 1L, EstadoPostulacion.ACEPTADA))
+            Result.failure(e)
         }
     }
 
@@ -147,16 +77,12 @@ class ApplicationRepositoryImpl @Inject constructor(
                 request = RejectPostulacionRequestDto(reason = reason)
             )
             if (response.isSuccessful && response.body() != null) {
-                val domain = response.body()!!.toDomain()
-                updateMemoryStatus(postulacionId, EstadoPostulacion.RECHAZADA, reason)
-                Result.success(domain)
+                Result.success(response.body()!!.toDomain())
             } else {
-                val updated = updateMemoryStatus(postulacionId, EstadoPostulacion.RECHAZADA, reason)
-                Result.success(updated ?: Postulacion(postulacionId, 1L, 1L, EstadoPostulacion.RECHAZADA, rejectionReason = reason))
+                Result.failure(Exception("No se pudo rechazar la postulación (${response.code()})"))
             }
         } catch (e: Exception) {
-            val updated = updateMemoryStatus(postulacionId, EstadoPostulacion.RECHAZADA, reason)
-            Result.success(updated ?: Postulacion(postulacionId, 1L, 1L, EstadoPostulacion.RECHAZADA, rejectionReason = reason))
+            Result.failure(e)
         }
     }
 
@@ -164,33 +90,12 @@ class ApplicationRepositoryImpl @Inject constructor(
         return try {
             val response = service.cancelPostulacion(postulacionId)
             if (response.isSuccessful && response.body() != null) {
-                val domain = response.body()!!.toDomain()
-                updateMemoryStatus(postulacionId, EstadoPostulacion.CANCELADA)
-                Result.success(domain)
+                Result.success(response.body()!!.toDomain())
             } else {
-                val updated = updateMemoryStatus(postulacionId, EstadoPostulacion.CANCELADA)
-                Result.success(updated ?: Postulacion(postulacionId, 1L, 1L, EstadoPostulacion.CANCELADA))
+                Result.failure(Exception("No se pudo cancelar la postulación (${response.code()})"))
             }
         } catch (e: Exception) {
-            val updated = updateMemoryStatus(postulacionId, EstadoPostulacion.CANCELADA)
-            Result.success(updated ?: Postulacion(postulacionId, 1L, 1L, EstadoPostulacion.CANCELADA))
+            Result.failure(e)
         }
-    }
-
-    private fun updateMemoryStatus(
-        id: Long,
-        newStatus: EstadoPostulacion,
-        reason: String? = null
-    ): Postulacion? {
-        val index = memoryStore.indexOfFirst { it.id == id }
-        if (index != -1) {
-            val updated = memoryStore[index].copy(
-                status = newStatus,
-                rejectionReason = reason ?: memoryStore[index].rejectionReason
-            )
-            memoryStore[index] = updated
-            return updated
-        }
-        return null
     }
 }

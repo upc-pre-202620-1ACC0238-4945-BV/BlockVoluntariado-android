@@ -23,7 +23,7 @@ class ConvocatoriaRepositoryImpl @Inject constructor(
             val response = service.getConvocatorias()
             if (response.isSuccessful) {
                 val remoteList = response.body().orEmpty().map { it.toDomain() }
-                convocatoriaDao.upsertConvocatorias(remoteList.map { it.toEntity() })
+                convocatoriaDao.replaceAllConvocatorias(remoteList.map { it.toEntity() })
                 return Result.success(remoteList)
             } else {
                 remoteError = Exception("Error HTTP: ${response.code()}")
@@ -109,12 +109,10 @@ class ConvocatoriaRepositoryImpl @Inject constructor(
             }
             val created = createResponse.body()!!
             val publishResponse = service.publishConvocatoria(created.id)
-            val finalDto = if (publishResponse.isSuccessful && publishResponse.body() != null) {
-                publishResponse.body()!!
-            } else {
-                created
+            if (!publishResponse.isSuccessful || publishResponse.body() == null) {
+                return Result.failure(Exception("Error publishing opportunity (${publishResponse.code()})"))
             }
-            val domain = finalDto.toDomain()
+            val domain = publishResponse.body()!!.toDomain()
             convocatoriaDao.upsertConvocatorias(listOf(domain.toEntity()))
             Result.success(domain)
         } catch (e: Exception) {

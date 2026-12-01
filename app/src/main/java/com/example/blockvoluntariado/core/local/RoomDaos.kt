@@ -2,6 +2,7 @@ package com.example.blockvoluntariado.core.local
 
 import androidx.room3.Dao
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Upsert
 
 @Dao
@@ -12,8 +13,19 @@ interface ConvocatoriaDao {
     @Query("SELECT * FROM convocatorias WHERE id = :id")
     suspend fun fetchConvocatoriaById(id: Int): ConvocatoriaEntity?
 
+    @Query("DELETE FROM convocatorias")
+    suspend fun clearConvocatorias()
+
     @Upsert
     suspend fun upsertConvocatorias(entities: List<ConvocatoriaEntity>)
+
+    @Transaction
+    suspend fun replaceAllConvocatorias(entities: List<ConvocatoriaEntity>) {
+        clearConvocatorias()
+        if (entities.isNotEmpty()) {
+            upsertConvocatorias(entities)
+        }
+    }
 }
 
 @Dao

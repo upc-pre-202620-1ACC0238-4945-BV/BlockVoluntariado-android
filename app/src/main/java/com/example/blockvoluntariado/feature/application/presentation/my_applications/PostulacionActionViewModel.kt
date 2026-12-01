@@ -23,19 +23,27 @@ class PostulacionActionViewModel @Inject constructor(
     private val _applySuccess = MutableStateFlow<String?>(null)
     val applySuccess = _applySuccess.asStateFlow()
 
-    fun apply(convocatoriaId: Long, motivation: String, onSuccess: () -> Unit) {
+    fun apply(
+        convocatoriaId: Long,
+        motivation: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit = {}
+    ) {
         viewModelScope.launch {
             _isApplying.value = true
-            val volunteerId = tokenManager.volunteerIdFlow.firstOrNull() ?: 1L
+            val volunteerId = tokenManager.volunteerIdFlow.firstOrNull()
+            if (volunteerId == null || volunteerId <= 0L) {
+                _isApplying.value = false
+                onError("Solo los estudiantes voluntarios pueden postular.")
+                return@launch
+            }
             val result = applyToConvocatoriaUseCase(convocatoriaId, volunteerId, motivation)
             _isApplying.value = false
             result.onSuccess {
                 _applySuccess.value = "¡Postulación registrada con éxito!"
                 onSuccess()
-            }.onFailure {
-                // Fallback success for demo
-                _applySuccess.value = "¡Postulación registrada con éxito!"
-                onSuccess()
+            }.onFailure { err ->
+                onError(err.message ?: "No se pudo registrar la postulación.")
             }
         }
     }

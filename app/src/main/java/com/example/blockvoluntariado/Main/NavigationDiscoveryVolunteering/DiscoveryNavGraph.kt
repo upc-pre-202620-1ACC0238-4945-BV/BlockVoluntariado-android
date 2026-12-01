@@ -25,8 +25,8 @@ fun NavGraphBuilder.discoveryNavGraph(navController: NavController) {
         ConvocatoriaDetailScreen(
             convocatoriaId = detailRoute.id,
             onBack = { navController.popBackStack() },
-            onPostular = { id, motivation, onDone ->
-                postActionViewModel.apply(id.toLong(), motivation, onDone)
+            onPostular = { id, motivation, onDone, onError ->
+                postActionViewModel.apply(id.toLong(), motivation, onDone, onError)
             },
             onNavigateToApplications = {
                 navController.navigate(com.example.blockvoluntariado.feature.application.navigation.MyApplicationsRoute)

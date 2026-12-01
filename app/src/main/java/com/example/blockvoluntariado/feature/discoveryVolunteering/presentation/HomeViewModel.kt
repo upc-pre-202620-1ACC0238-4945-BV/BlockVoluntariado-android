@@ -84,6 +84,7 @@ class HomeViewModel @Inject constructor(
         _state.update {
             it.copy(
                 showCreateDialog = visible,
+                createErrorMessage = null,
                 geocodingStatus = null,
                 resolvedCoords = null
             )
@@ -129,7 +130,7 @@ class HomeViewModel @Inject constructor(
         lon: Double?
     ) {
         viewModelScope.launch(Dispatchers.IO) {
-            _state.update { it.copy(isCreating = true, errorMessage = null) }
+            _state.update { it.copy(isCreating = true, createErrorMessage = null, errorMessage = null) }
             repository.createAndPublishConvocatoria(
                 title = title,
                 description = description,
@@ -143,11 +144,11 @@ class HomeViewModel @Inject constructor(
                 latitude = lat,
                 longitude = lon
             ).onSuccess {
-                _state.update { it.copy(isCreating = false, showCreateDialog = false) }
+                _state.update { it.copy(isCreating = false, showCreateDialog = false, createErrorMessage = null) }
                 loadConvocatorias()
             }.onFailure { error ->
                 _state.update {
-                    it.copy(isCreating = false, errorMessage = error.message)
+                    it.copy(isCreating = false, createErrorMessage = error.message ?: "No se pudo crear la convocatoria")
                 }
             }
         }
