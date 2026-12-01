@@ -1,0 +1,50 @@
+name: Distribute Android APK via Firebase App Distribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Render backend base URL (must end with /api/)"
+        required: true
+        type: string
+      release_notes:
+        description: "Release notes for testers"
+        required: false
+        default: "BlockVoluntariado Android build connected to Render backend"
+        type: string
+      tester_groups:
+        description: "Firebase App Distribution tester group aliases (comma-separated)"
+        required: false
+        default: "testers"
+        type: string
+
+jobs:
+  build-and-distribute:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest -PAPI_BASE_URL="${{ inputs.api_base_url }}"
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease -PAPI_BASE_URL="${{ inputs.api_base_url }}"
+
+      - name: Upload APK to Firebase App Distribution
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_CREDENTIAL_FILE_CONTENT }}
+          groups: ${{ inputs.tester_groups }}
+          releaseNotes: ${{ inputs.release_notes }}
+          file: app/build/outputs/apk/release/app-release.apk

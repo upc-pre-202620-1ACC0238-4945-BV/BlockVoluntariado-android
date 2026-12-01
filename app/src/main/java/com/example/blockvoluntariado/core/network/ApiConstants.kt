@@ -1,11 +1,13 @@
 package com.example.blockvoluntariado.core.network
 
+import com.example.blockvoluntariado.BuildConfig
+
 /**
  * Centralized API endpoint configuration.
- * Replace [BASE_URL] with the deployed Azure App Service base URL when ready:
- * e.g. "https://<your-app-name>.azurewebsites.net/api/"
+ * On the main deployment branch, [BASE_URL] reads from BuildConfig.API_BASE_URL
+ * (override via -PAPI_BASE_URL=https://<service>.onrender.com/api/ or update default after Render deploy).
  */
 object ApiConstants {
-    const val BASE_URL = "http://10.0.2.2:8080/api/"
+    val BASE_URL: String = BuildConfig.API_BASE_URL
     const val NOMINATIM_BASE_URL = "https://nominatim.openstreetmap.org/"
 }

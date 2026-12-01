@@ -20,10 +20,28 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Render backend URL can be passed via -PAPI_BASE_URL=... or API_BASE_URL env var
+        val apiBaseUrl = (project.findProperty("API_BASE_URL") as String?)
+            ?: System.getenv("API_BASE_URL")
+            ?: "https://YOUR_RENDER_SERVICE.onrender.com/api/"
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
         release {
+            val storeFilePath = System.getenv("RELEASE_STORE_FILE")
+            signingConfig = if (!storeFilePath.isNullOrBlank()) {
+                signingConfigs.create("release") {
+                    storeFile = file(storeFilePath)
+                    storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                    keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                    keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                }
+            } else {
+                // Fallback to debug signing so release APKs remain installable in Firebase App Distribution
+                signingConfigs.getByName("debug")
+            }
             optimization {
                 enable = false
             }
@@ -35,6 +53,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
