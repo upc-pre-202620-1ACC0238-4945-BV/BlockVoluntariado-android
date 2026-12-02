@@ -48,6 +48,7 @@ object LocalNotificationSoundHelper {
         }
     }
 
+    @Synchronized
     fun notifyNewUnread(context: Context, userId: Long, notifications: List<AppNotification>) {
         if (userId <= 0L || notifications.isEmpty()) return
         ensureChannel(context)
