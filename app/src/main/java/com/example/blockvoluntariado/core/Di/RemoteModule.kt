@@ -7,6 +7,7 @@ import com.example.blockvoluntariado.core.network.AuthInterceptor
 import com.example.blockvoluntariado.core.storage.TokenManager
 import com.example.blockvoluntariado.feature.authOnboarding.infrastructure.remote.AuthService
 import com.example.blockvoluntariado.feature.discoveryVolunteering.infrastructure.Remote.ConvocatoriaService
+import com.example.blockvoluntariado.feature.volunteerProfile.infrastructure.Remote.OrganizationService
 import com.example.blockvoluntariado.feature.volunteerProfile.infrastructure.Remote.VolunteerService
 import dagger.Module
 import dagger.Provides
@@ -126,5 +127,11 @@ object RemoteModule {
     @Singleton
     fun provideVolunteerService(retrofit: Retrofit): VolunteerService {
         return retrofit.create(VolunteerService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideOrganizationService(retrofit: Retrofit): OrganizationService {
+        return retrofit.create(OrganizationService::class.java)
     }
 }

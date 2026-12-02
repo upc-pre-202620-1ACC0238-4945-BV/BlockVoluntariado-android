@@ -10,6 +10,8 @@ import com.example.blockvoluntariado.feature.volunteerProfile.domain.Request.Upd
 import com.example.blockvoluntariado.feature.volunteerProfile.domain.Request.UpdateVolunteerProfileRequest
 import com.example.blockvoluntariado.feature.volunteerProfile.domain.valueObjects.PersonalName
 import com.example.blockvoluntariado.feature.volunteerProfile.domain.valueObjects.VolunteerPreferences
+import com.example.blockvoluntariado.feature.volunteerProfile.infrastructure.Remote.OrganizationService
+import com.example.blockvoluntariado.feature.volunteerProfile.infrastructure.Remote.UpdateOrganizationProfileRequestDto
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +25,8 @@ class ProfileHomeViewModel @Inject constructor(
     private val getVolunteerProfile: GetVoluntarioProfileByIdUseCase,
     private val getVolunteerPreferences: GetVolunteerPreferencesByIdUseCase,
     private val updateVolunteerProfile: UpdateVolunteerProfileUseCase,
-    private val updateVolunteerPreferences: UpdateVolunteerPreferencesUseCase
+    private val updateVolunteerPreferences: UpdateVolunteerPreferencesUseCase,
+    private val organizationService: OrganizationService
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileHomeUiState())
@@ -125,6 +128,72 @@ class ProfileHomeViewModel @Inject constructor(
                     _state.update { it.copy(isSaving = false, errorMessage = error.message ?: "No se pudieron actualizar las preferencias.") }
                 }
             )
+        }
+    }
+
+    fun loadOrganizationProfile() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _state.update { it.copy(isLoading = true, errorMessage = null) }
+            runCatching { organizationService.getMyOrganizationProfile() }
+                .onSuccess { resp ->
+                    if (resp.isSuccessful && resp.body() != null) {
+                        _state.update { it.copy(isLoading = false, organizationProfile = resp.body()) }
+                    } else {
+                        _state.update { it.copy(isLoading = false, errorMessage = "No se pudo cargar el perfil de la ONG (${resp.code()})") }
+                    }
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(isLoading = false, errorMessage = err.message ?: "No se pudo cargar el perfil de la ONG") }
+                }
+        }
+    }
+
+    fun saveOrganizationProfile(
+        organizationName: String,
+        ruc: String,
+        phoneNumber: String,
+        district: String,
+        address: String,
+        description: String,
+        website: String
+    ) {
+        if (organizationName.isBlank()) {
+            _state.update { it.copy(errorMessage = "El nombre de la organización es obligatorio.", successMessage = null) }
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            _state.update { it.copy(isSaving = true, errorMessage = null, successMessage = null) }
+            runCatching {
+                organizationService.updateMyOrganizationProfile(
+                    UpdateOrganizationProfileRequestDto(
+                        organizationName = organizationName.trim(),
+                        ruc = ruc.trim(),
+                        phoneNumber = phoneNumber.trim(),
+                        district = district.trim(),
+                        address = address.trim(),
+                        description = description.trim(),
+                        website = website.trim()
+                    )
+                )
+            }.onSuccess { resp ->
+                if (resp.isSuccessful && resp.body() != null) {
+                    _state.update {
+                        it.copy(
+                            isSaving = false,
+                            organizationProfile = resp.body(),
+                            successMessage = "Perfil de organización actualizado correctamente."
+                        )
+                    }
+                } else {
+                    _state.update {
+                        it.copy(isSaving = false, errorMessage = "No se pudo guardar el perfil (${resp.code()}).")
+                    }
+                }
+            }.onFailure { err ->
+                _state.update {
+                    it.copy(isSaving = false, errorMessage = err.message ?: "Error al actualizar perfil de ONG.")
+                }
+            }
         }
     }
 
