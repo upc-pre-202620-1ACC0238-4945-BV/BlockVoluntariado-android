@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.blockvoluntariado.core.ui.PeruDistrictDropdown
 import com.example.blockvoluntariado.core.ui.theme.BvUi
 import com.example.blockvoluntariado.core.ui.theme.bvText
 import java.time.LocalDate
@@ -124,12 +125,10 @@ fun CreateConvocatoriaDialog(
                         modifier = Modifier.weight(0.7f)
                     )
                 }
-                OutlinedTextField(
-                    value = district,
-                    onValueChange = { district = it },
-                    label = { Text(bvText("Distrito")) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(8.dp),
+                PeruDistrictDropdown(
+                    selectedDistrict = district,
+                    onDistrictSelected = { district = it },
+                    label = "Distrito (Perú)",
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(

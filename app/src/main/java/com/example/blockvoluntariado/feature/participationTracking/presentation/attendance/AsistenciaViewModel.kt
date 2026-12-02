@@ -4,7 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.blockvoluntariado.core.storage.TokenManager
+import com.example.blockvoluntariado.core.ui.calculateScheduleHours
 import com.example.blockvoluntariado.feature.application.domain.repository.ApplicationRepository
+import com.example.blockvoluntariado.feature.discoveryVolunteering.domain.ConvocatoriasRepository
 import com.example.blockvoluntariado.feature.participationTracking.domain.model.AsistenciaParticipante
 import com.example.blockvoluntariado.feature.participationTracking.domain.model.EstadoActividad
 import com.example.blockvoluntariado.feature.participationTracking.domain.usecase.CompleteActividadUseCase
@@ -29,11 +31,13 @@ class AsistenciaViewModel @Inject constructor(
     private val startActividadUseCase: StartActividadUseCase,
     private val completeActividadUseCase: CompleteActividadUseCase,
     private val applicationRepository: ApplicationRepository,
+    private val convocatoriasRepository: ConvocatoriasRepository,
     private val tokenManager: TokenManager,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val actividadId: Long = savedStateHandle.get<Long>("actividadId") ?: 1L
+    private var defaultScheduleHours: Int = 4
 
     private val _uiState = MutableStateFlow(AsistenciaUiState(isLoading = true))
     val uiState: StateFlow<AsistenciaUiState> = _uiState.asStateFlow()
@@ -53,6 +57,17 @@ class AsistenciaViewModel @Inject constructor(
             val partsResult = getParticipantesActividadUseCase(actividadId)
 
             val actividad = actResult.getOrNull()
+            if (actividad != null) {
+                val conv = convocatoriasRepository.getConvocatoriasById(actividad.convocatoriaId.toInt()).getOrNull()
+                if (conv != null) {
+                    defaultScheduleHours = calculateScheduleHours(
+                        conv.horario.startDate,
+                        conv.horario.endDate,
+                        conv.horario.startTime,
+                        conv.horario.endTime
+                    )
+                }
+            }
             val participants = partsResult.getOrNull() ?: actividad?.asistencias ?: emptyList()
 
             _uiState.update {
@@ -95,7 +110,7 @@ class AsistenciaViewModel @Inject constructor(
                 volunteerId = volunteerId,
                 volunteerName = existing?.volunteerName ?: "Mi Asistencia",
                 isPresent = true,
-                certifiedHours = if ((existing?.certifiedHours ?: 0) > 0) existing!!.certifiedHours else 4,
+                certifiedHours = if ((existing?.certifiedHours ?: 0) > 0) existing!!.certifiedHours else defaultScheduleHours,
                 checkInTime = existing?.checkInTime,
                 supervisorNotes = existing?.supervisorNotes ?: "Auto check-in del voluntario"
             )
@@ -126,7 +141,8 @@ class AsistenciaViewModel @Inject constructor(
         _uiState.update { state ->
             val updated = state.participants.map { item ->
                 if (item.volunteerId == volunteerId) {
-                    item.copy(isPresent = isPresent)
+                    val nextHours = if (isPresent && item.certifiedHours <= 0) defaultScheduleHours else item.certifiedHours
+                    item.copy(isPresent = isPresent, certifiedHours = nextHours)
                 } else item
             }
             state.copy(participants = updated)

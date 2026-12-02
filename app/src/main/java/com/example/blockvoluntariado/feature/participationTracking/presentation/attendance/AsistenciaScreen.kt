@@ -393,6 +393,13 @@ fun ParticipantAttendanceCard(
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.bodyLarge
                     )
+                    if (!participant.volunteerUsername.isNullOrBlank()) {
+                        Text(
+                            text = participant.volunteerUsername,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                     Text(
                         text = bvText("ID: ${participant.volunteerId} | Postulación #${participant.postulacionId}"),
                         style = MaterialTheme.typography.bodySmall,

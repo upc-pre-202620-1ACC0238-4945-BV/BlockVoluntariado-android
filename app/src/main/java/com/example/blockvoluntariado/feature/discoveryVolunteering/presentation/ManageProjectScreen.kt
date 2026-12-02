@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.blockvoluntariado.core.ui.PeruDistrictDropdown
+import com.example.blockvoluntariado.core.ui.calculateScheduleHours
 import com.example.blockvoluntariado.core.ui.theme.BvUi
 import com.example.blockvoluntariado.core.ui.theme.bvText
 import com.example.blockvoluntariado.core.ui.west
@@ -59,6 +61,7 @@ import com.example.blockvoluntariado.feature.application.domain.model.EstadoPost
 import com.example.blockvoluntariado.feature.application.domain.model.Postulacion
 import com.example.blockvoluntariado.feature.discoveryVolunteering.domain.Convocatoria
 import com.example.blockvoluntariado.feature.discoveryVolunteering.domain.valueObjects.EstadoConvocatoria
+import com.example.blockvoluntariado.feature.participationTracking.domain.model.EstadoActividad
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -329,10 +332,19 @@ fun ManageProjectScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(
-                                        text = "Voluntario #${app.volunteerId}",
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = app.volunteerName,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        if (!app.volunteerUsername.isNullOrBlank()) {
+                                            Text(
+                                                text = app.volunteerUsername,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    }
                                     Text(
                                         text = app.status.displayName,
                                         color = MaterialTheme.colorScheme.primary,
@@ -374,18 +386,45 @@ fun ManageProjectScreen(
                                     }
                                 } else if (app.status == EstadoPostulacion.ACEPTADA) {
                                     Spacer(Modifier.height(10.dp))
-                                    OutlinedButton(
-                                        onClick = {
-                                            viewModel.issueCertificate(
-                                                volunteerId = app.volunteerId,
-                                                convocatoriaId = project.id.toLong(),
-                                                hours = 4
-                                            )
-                                        },
-                                        enabled = !state.isMutating,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text(bvText("Emitir Certificado (4h)"))
+                                    val attendanceRecord = state.managedActivity?.asistencias
+                                        ?.find { it.volunteerId == app.volunteerId }
+                                    val activityCompleted = state.managedActivity?.status == EstadoActividad.COMPLETADA
+                                    val isPresent = attendanceRecord?.isPresent == true
+                                    val scheduleHours = calculateScheduleHours(
+                                        project.horario.startDate,
+                                        project.horario.endDate,
+                                        project.horario.startTime,
+                                        project.horario.endTime
+                                    )
+                                    val certHours = attendanceRecord?.certifiedHours?.takeIf { it > 0 } ?: scheduleHours
+                                    val canIssue = activityCompleted && isPresent
+
+                                    if (canIssue) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                viewModel.issueCertificate(
+                                                    volunteerId = app.volunteerId,
+                                                    convocatoriaId = project.id.toLong(),
+                                                    hours = certHours
+                                                )
+                                            },
+                                            enabled = !state.isMutating,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(bvText("Emitir Certificado (${certHours}h)"))
+                                        }
+                                    } else {
+                                        Text(
+                                            text = bvText(
+                                                if (!activityCompleted) {
+                                                    "Certificado disponible al finalizar la actividad y marcar asistencia."
+                                                } else {
+                                                    "El voluntario debe tener asistencia marcada como presente para emitir su certificado."
+                                                }
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
@@ -415,6 +454,7 @@ private fun EditProjectDialog(
     var endDate by remember { mutableStateOf(project.horario.endDate?.ifBlank { startDate } ?: startDate) }
     var startTime by remember { mutableStateOf(project.horario.startTime?.ifBlank { "09:00" } ?: "09:00") }
     var endTime by remember { mutableStateOf(project.horario.endTime?.ifBlank { "13:00" } ?: "13:00") }
+    var scheduleError by remember { mutableStateOf<String?>(null) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -440,7 +480,12 @@ private fun EditProjectDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(value = district, onValueChange = { district = it }, label = { Text(bvText("Distrito")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                PeruDistrictDropdown(
+                    selectedDistrict = district,
+                    onDistrictSelected = { district = it },
+                    label = "Distrito (Perú)",
+                    modifier = Modifier.fillMaxWidth()
+                )
                 OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text(bvText("Dirección")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = startDate, onValueChange = { startDate = it }, label = { Text(bvText("Fecha inicio")) }, singleLine = true, modifier = Modifier.weight(1f))
@@ -450,12 +495,32 @@ private fun EditProjectDialog(
                     OutlinedTextField(value = startTime, onValueChange = { startTime = it }, label = { Text(bvText("Hora inicio")) }, singleLine = true, modifier = Modifier.weight(1f))
                     OutlinedTextField(value = endTime, onValueChange = { endTime = it }, label = { Text(bvText("Hora fin")) }, singleLine = true, modifier = Modifier.weight(1f))
                 }
+                if (scheduleError != null) {
+                    Text(
+                        text = scheduleError!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
                         Text(bvText("Cancelar"))
                     }
                     Button(
                         onClick = {
+                            val sDate = startDate.trim().ifBlank { defaultDate }
+                            val eDate = endDate.trim().ifBlank { sDate }
+                            val sTime = startTime.trim().ifBlank { "09:00" }
+                            val eTime = endTime.trim().ifBlank { "13:00" }
+                            if (eDate < sDate) {
+                                scheduleError = "La fecha de fin no puede ser anterior a la de inicio."
+                                return@Button
+                            }
+                            if (eDate == sDate && eTime <= sTime) {
+                                scheduleError = "La hora de fin debe ser posterior a la de inicio."
+                                return@Button
+                            }
+                            scheduleError = null
                             onSave(
                                 title.trim(),
                                 description.trim(),
@@ -463,10 +528,10 @@ private fun EditProjectDialog(
                                 vacancies.toIntOrNull()?.coerceAtLeast(1) ?: 10,
                                 district.trim(),
                                 address.trim(),
-                                startDate.trim().ifBlank { defaultDate },
-                                endDate.trim().ifBlank { startDate.trim().ifBlank { defaultDate } },
-                                startTime.trim().ifBlank { "09:00" },
-                                endTime.trim().ifBlank { "13:00" }
+                                sDate,
+                                eDate,
+                                sTime,
+                                eTime
                             )
                         },
                         enabled = !isSaving && title.isNotBlank(),

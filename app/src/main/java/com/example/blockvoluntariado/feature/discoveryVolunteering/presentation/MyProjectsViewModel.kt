@@ -9,6 +9,7 @@ import com.example.blockvoluntariado.feature.application.domain.repository.Appli
 import com.example.blockvoluntariado.feature.discoveryVolunteering.domain.Convocatoria
 import com.example.blockvoluntariado.feature.discoveryVolunteering.domain.ConvocatoriasRepository
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.repository.GamificationRepository
+import com.example.blockvoluntariado.feature.participationTracking.domain.model.Actividad
 import com.example.blockvoluntariado.feature.participationTracking.domain.repository.ParticipationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +31,7 @@ data class MyProjectsUiState(
     val geocodingStatus: String? = null,
     val resolvedCoords: Pair<Double, Double>? = null,
     val managedProject: Convocatoria? = null,
+    val managedActivity: Actividad? = null,
     val applicants: List<Postulacion> = emptyList(),
     val isManagingLoading: Boolean = false,
     val isMutating: Boolean = false,
@@ -167,11 +169,13 @@ class MyProjectsViewModel @Inject constructor(
             _state.update { it.copy(isManagingLoading = true, errorMessage = null) }
             val projRes = convocatoriasRepository.getConvocatoriasById(convocatoriaId)
             val appRes = applicationRepository.getApplicantsByConvocatoria(convocatoriaId.toLong())
+            val actRes = participationRepository.getActividadByConvocatoria(convocatoriaId.toLong())
 
             _state.update {
                 it.copy(
                     isManagingLoading = false,
                     managedProject = projRes.getOrNull() ?: it.managedProject,
+                    managedActivity = actRes.getOrNull(),
                     applicants = appRes.getOrDefault(emptyList()),
                     errorMessage = projRes.exceptionOrNull()?.message ?: appRes.exceptionOrNull()?.message
                 )
@@ -332,13 +336,16 @@ class MyProjectsViewModel @Inject constructor(
         }
     }
 
-    fun issueCertificate(volunteerId: Long, convocatoriaId: Long, hours: Int = 4) {
+    fun issueCertificate(volunteerId: Long, convocatoriaId: Long, hours: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             _state.update { it.copy(isMutating = true) }
             gamificationRepository.issueCertificate(volunteerId, convocatoriaId, hours)
-                .onSuccess {
+                .onSuccess { cert ->
                     _state.update {
-                        it.copy(isMutating = false, feedbackMessage = "Certificado emitido ($hours h)")
+                        it.copy(
+                            isMutating = false,
+                            feedbackMessage = "Certificado emitido (${cert.accreditedHours} h)"
+                        )
                     }
                 }
                 .onFailure { err ->

@@ -13,7 +13,9 @@ data class AttendanceRecordDto(
     @SerializedName("isPresent") val isPresent: Boolean = false,
     @SerializedName("certifiedHours") val certifiedHours: Int = 0,
     @SerializedName("checkInTime") val checkInTime: String? = null,
-    @SerializedName("supervisorNotes") val supervisorNotes: String? = null
+    @SerializedName("supervisorNotes") val supervisorNotes: String? = null,
+    @SerializedName("volunteerName") val volunteerName: String? = null,
+    @SerializedName("volunteerUsername") val volunteerUsername: String? = null
 ) {
     fun toDomain(): AsistenciaParticipante {
         return AsistenciaParticipante(
@@ -21,7 +23,8 @@ data class AttendanceRecordDto(
             actividadId = actividadId,
             postulacionId = postulacionId,
             volunteerId = volunteerId,
-            volunteerName = "Voluntario #$volunteerId",
+            volunteerName = volunteerName?.takeIf { it.isNotBlank() } ?: "Voluntario #$volunteerId",
+            volunteerUsername = volunteerUsername?.takeIf { it.isNotBlank() },
             isPresent = isPresent,
             certifiedHours = certifiedHours,
             checkInTime = checkInTime,

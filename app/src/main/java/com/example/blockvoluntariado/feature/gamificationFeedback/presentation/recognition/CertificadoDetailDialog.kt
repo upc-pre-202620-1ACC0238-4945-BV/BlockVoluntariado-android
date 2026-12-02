@@ -126,6 +126,60 @@ fun CertificadoDetailDialog(
                             textAlign = TextAlign.Center
                         )
 
+                        if (!certificate.volunteerName.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = bvText("Otorgado a: ${certificate.volunteerName}"),
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = bvText("Organización: ${certificate.organizationName}"),
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+
+                        val locationSummary = listOfNotNull(
+                            certificate.district?.takeIf { it.isNotBlank() },
+                            certificate.addressLine?.takeIf { it.isNotBlank() }
+                        ).joinToString(" · ")
+                        if (locationSummary.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = bvText("Lugar: $locationSummary"),
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        val dateRange = listOfNotNull(
+                            certificate.startDate?.takeIf { it.isNotBlank() },
+                            certificate.endDate?.takeIf { it.isNotBlank() && it != certificate.startDate }
+                        ).joinToString(" al ")
+                        val timeRange = listOfNotNull(
+                            certificate.startTime?.takeIf { it.isNotBlank() },
+                            certificate.endTime?.takeIf { it.isNotBlank() }
+                        ).joinToString(" - ")
+                        val scheduleSummary = listOf(dateRange, timeRange)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" · ")
+                        if (scheduleSummary.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = bvText("Jornada: $scheduleSummary"),
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
                         if (qrBitmap != null) {
                             Spacer(modifier = Modifier.height(12.dp))
                             Image(

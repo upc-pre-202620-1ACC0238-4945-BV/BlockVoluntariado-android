@@ -24,6 +24,7 @@ data class AsistenciaParticipante(
     val postulacionId: Long,
     val volunteerId: Long,
     val volunteerName: String = "Estudiante Voluntario",
+    val volunteerUsername: String? = null,
     val isPresent: Boolean = false,
     val certifiedHours: Int = 4,
     val checkInTime: String? = null,

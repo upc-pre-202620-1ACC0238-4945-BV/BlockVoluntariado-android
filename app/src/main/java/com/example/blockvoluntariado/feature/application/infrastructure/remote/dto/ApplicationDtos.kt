@@ -11,7 +11,11 @@ data class PostulacionDto(
     @SerializedName("status") val status: String? = "PENDIENTE",
     @SerializedName("motivationMessage") val motivationMessage: String? = null,
     @SerializedName("rejectionReason") val rejectionReason: String? = null,
-    @SerializedName("appliedAt") val appliedAt: String? = null
+    @SerializedName("appliedAt") val appliedAt: String? = null,
+    @SerializedName("convocatoriaTitle") val convocatoriaTitle: String? = null,
+    @SerializedName("organizationName") val organizationName: String? = null,
+    @SerializedName("volunteerName") val volunteerName: String? = null,
+    @SerializedName("volunteerUsername") val volunteerUsername: String? = null
 ) {
     fun toDomain(): Postulacion {
         return Postulacion(
@@ -22,8 +26,10 @@ data class PostulacionDto(
             motivationMessage = motivationMessage,
             rejectionReason = rejectionReason,
             appliedAt = appliedAt?.take(10) ?: "Reciente",
-            convocatoriaTitle = "Convocatoria #$convocatoriaId",
-            volunteerName = "Estudiante #$volunteerId"
+            convocatoriaTitle = convocatoriaTitle?.takeIf { it.isNotBlank() } ?: "Voluntariado #$convocatoriaId",
+            organizationName = organizationName?.takeIf { it.isNotBlank() } ?: "Organización Aliada",
+            volunteerName = volunteerName?.takeIf { it.isNotBlank() } ?: "Estudiante #$volunteerId",
+            volunteerUsername = volunteerUsername?.takeIf { it.isNotBlank() }
         )
     }
 }

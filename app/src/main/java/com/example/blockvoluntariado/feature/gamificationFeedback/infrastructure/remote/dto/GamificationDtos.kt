@@ -18,7 +18,16 @@ data class DigitalCertificateDto(
     @SerializedName("verificationMethod") val verificationMethod: String? = null,
     @SerializedName("accreditedHours") val accreditedHours: Int,
     @SerializedName("pdfDownloadUrl") val pdfDownloadUrl: String? = null,
-    @SerializedName("issuedAt") val issuedAt: String? = null
+    @SerializedName("issuedAt") val issuedAt: String? = null,
+    @SerializedName("convocatoriaTitle") val convocatoriaTitle: String? = null,
+    @SerializedName("organizationName") val organizationName: String? = null,
+    @SerializedName("volunteerName") val volunteerName: String? = null,
+    @SerializedName("district") val district: String? = null,
+    @SerializedName("addressLine") val addressLine: String? = null,
+    @SerializedName("startDate") val startDate: String? = null,
+    @SerializedName("endDate") val endDate: String? = null,
+    @SerializedName("startTime") val startTime: String? = null,
+    @SerializedName("endTime") val endTime: String? = null
 ) {
     fun toDomain(): DigitalCertificate {
         return DigitalCertificate(
@@ -28,9 +37,18 @@ data class DigitalCertificateDto(
             verificationHash = verificationHash,
             accreditedHours = accreditedHours,
             pdfDownloadUrl = pdfDownloadUrl,
-            issuedAt = issuedAt ?: "2026-10-01",
-            convocatoriaTitle = "Volunteering Opportunity #$convocatoriaId",
-            organizationName = "BlockVoluntariado",
+            issuedAt = issuedAt?.take(10) ?: "2026-10-01",
+            convocatoriaTitle = convocatoriaTitle?.takeIf { it.isNotBlank() }
+                ?: "Voluntariado #$convocatoriaId",
+            organizationName = organizationName?.takeIf { it.isNotBlank() }
+                ?: "Organización Aliada",
+            volunteerName = volunteerName?.takeIf { it.isNotBlank() },
+            district = district?.takeIf { it.isNotBlank() },
+            addressLine = addressLine?.takeIf { it.isNotBlank() },
+            startDate = startDate?.takeIf { it.isNotBlank() },
+            endDate = endDate?.takeIf { it.isNotBlank() },
+            startTime = startTime?.takeIf { it.isNotBlank() },
+            endTime = endTime?.takeIf { it.isNotBlank() },
             isBlockchainVerified = integrityVerified && verificationHash.isNotBlank(),
             issuerSignature = issuerSignature,
             verificationMethod = verificationMethod ?: "SHA-256 + Server HMAC-SHA256"

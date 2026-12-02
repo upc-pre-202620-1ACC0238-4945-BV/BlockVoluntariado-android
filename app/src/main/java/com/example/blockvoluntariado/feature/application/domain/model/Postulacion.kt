@@ -27,5 +27,7 @@ data class Postulacion(
     val rejectionReason: String? = null,
     val appliedAt: String = "",
     val convocatoriaTitle: String = "Voluntariado Comunitario",
-    val volunteerName: String = "Estudiante Voluntario"
+    val organizationName: String = "Organización Aliada",
+    val volunteerName: String = "Estudiante Voluntario",
+    val volunteerUsername: String? = null
 )

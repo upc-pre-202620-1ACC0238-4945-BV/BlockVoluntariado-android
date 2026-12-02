@@ -265,7 +265,16 @@ fun PostulacionCard(
                 StatusBadge(status = postulacion.status)
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(6.dp))
+
+            Text(
+                text = postulacion.organizationName,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(Modifier.height(4.dp))
 
             Text(
                 text = bvText("Fecha de postulación: ${postulacion.appliedAt}"),
