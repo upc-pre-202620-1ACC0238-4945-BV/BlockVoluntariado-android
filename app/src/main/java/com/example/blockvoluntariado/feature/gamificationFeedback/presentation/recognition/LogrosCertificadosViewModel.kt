@@ -124,11 +124,14 @@ class LogrosCertificadosViewModel @Inject constructor(
         val isOrg = _uiState.value.isReviewTargetOrg
 
         viewModelScope.launch {
-            val myId = tokenManager.userIdFlow.first() ?: 1L
             val result = if (isOrg) {
-                submitReviewOrganizationUseCase(targetId, myId, score, comments)
+                val volunteerId = tokenManager.volunteerIdFlow.first()
+                    ?: tokenManager.userIdFlow.first()
+                    ?: 1L
+                submitReviewOrganizationUseCase(targetId, volunteerId, score, comments)
             } else {
-                submitReviewVolunteerUseCase(targetId, myId, score, comments)
+                val orgUserId = tokenManager.userIdFlow.first() ?: 1L
+                submitReviewVolunteerUseCase(targetId, orgUserId, score, comments)
             }
 
             result.onSuccess {

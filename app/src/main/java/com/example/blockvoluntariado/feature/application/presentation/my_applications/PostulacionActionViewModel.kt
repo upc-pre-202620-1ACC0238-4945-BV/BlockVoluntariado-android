@@ -67,6 +67,10 @@ class PostulacionActionViewModel @Inject constructor(
             val isOrg = role.equals("ROLE_ORGANIZATION", ignoreCase = true)
             _isOrganization.value = isOrg
             _currentUserId.value = userId
+            _organizationProfile.value = null
+            _organizationReviews.value = emptyList()
+            _participantRatings.value = emptyList()
+            _isActivityCompleted.value = false
 
             if (organizationId != null && organizationId > 0L) {
                 runCatching { organizationService.getOrganizationProfileByUserId(organizationId) }
@@ -75,18 +79,24 @@ class PostulacionActionViewModel @Inject constructor(
                             _organizationProfile.value = resp.body()
                         }
                     }
-                gamificationRepository.getReviewsByTarget(organizationId)
-                    .onSuccess { _organizationReviews.value = it }
+                val canViewReviews = !isOrg || (userId != null && userId == organizationId)
+                if (canViewReviews) {
+                    gamificationRepository.getReviewsByTarget(organizationId)
+                        .onSuccess { _organizationReviews.value = it }
+                }
             }
 
             if (isOrg) {
                 _existingStatus.value = null
-                gamificationRepository.getParticipantRatingsByConvocatoria(convocatoriaId)
-                    .onSuccess { _participantRatings.value = it }
-                participationRepository.getActividadByConvocatoria(convocatoriaId)
-                    .onSuccess { act ->
-                        _isActivityCompleted.value = act.status == EstadoActividad.COMPLETADA
-                    }
+                val isOwnProject = userId != null && organizationId != null && userId == organizationId
+                if (isOwnProject) {
+                    gamificationRepository.getParticipantRatingsByConvocatoria(convocatoriaId)
+                        .onSuccess { _participantRatings.value = it }
+                    participationRepository.getActividadByConvocatoria(convocatoriaId)
+                        .onSuccess { act ->
+                            _isActivityCompleted.value = act.status == EstadoActividad.COMPLETADA
+                        }
+                }
                 return@launch
             }
 

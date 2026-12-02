@@ -52,10 +52,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.blockvoluntariado.core.ui.CauseDropdownField
 import com.example.blockvoluntariado.core.ui.PeruDistrictDropdown
+import com.example.blockvoluntariado.core.ui.PickerDateField
+import com.example.blockvoluntariado.core.ui.PickerTimeField
 import com.example.blockvoluntariado.core.ui.calculateScheduleHours
 import com.example.blockvoluntariado.core.ui.theme.BvUi
 import com.example.blockvoluntariado.core.ui.theme.bvText
+import com.example.blockvoluntariado.core.ui.validateScheduleRange
 import com.example.blockvoluntariado.core.ui.west
 import com.example.blockvoluntariado.feature.application.domain.model.EstadoPostulacion
 import com.example.blockvoluntariado.feature.application.domain.model.Postulacion
@@ -471,7 +475,12 @@ private fun EditProjectDialog(
                 Text(bvText("Editar Proyecto"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(bvText("Título")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text(bvText("Descripción")) }, minLines = 2, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = cause, onValueChange = { cause = it }, label = { Text(bvText("Causa")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                CauseDropdownField(
+                    selectedCause = cause,
+                    onCauseSelected = { cause = it },
+                    label = "Causa",
+                    modifier = Modifier.fillMaxWidth()
+                )
                 OutlinedTextField(
                     value = vacancies,
                     onValueChange = { vacancies = it },
@@ -488,12 +497,46 @@ private fun EditProjectDialog(
                 )
                 OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text(bvText("Dirección")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = startDate, onValueChange = { startDate = it }, label = { Text(bvText("Fecha inicio")) }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = endDate, onValueChange = { endDate = it }, label = { Text(bvText("Fecha fin")) }, singleLine = true, modifier = Modifier.weight(1f))
+                    PickerDateField(
+                        value = startDate,
+                        onDateSelected = { picked ->
+                            startDate = picked
+                            if (endDate < picked) endDate = picked
+                            scheduleError = null
+                        },
+                        label = "Fecha inicio",
+                        modifier = Modifier.weight(1f)
+                    )
+                    PickerDateField(
+                        value = endDate,
+                        onDateSelected = { picked ->
+                            endDate = picked
+                            scheduleError = null
+                        },
+                        label = "Fecha fin",
+                        minDateIso = startDate,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = startTime, onValueChange = { startTime = it }, label = { Text(bvText("Hora inicio")) }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = endTime, onValueChange = { endTime = it }, label = { Text(bvText("Hora fin")) }, singleLine = true, modifier = Modifier.weight(1f))
+                    PickerTimeField(
+                        value = startTime,
+                        onTimeSelected = { picked ->
+                            startTime = picked
+                            scheduleError = null
+                        },
+                        label = "Hora inicio",
+                        modifier = Modifier.weight(1f)
+                    )
+                    PickerTimeField(
+                        value = endTime,
+                        onTimeSelected = { picked ->
+                            endTime = picked
+                            scheduleError = null
+                        },
+                        label = "Hora fin",
+                        modifier = Modifier.weight(1f)
+                    )
                 }
                 if (scheduleError != null) {
                     Text(
@@ -512,12 +555,9 @@ private fun EditProjectDialog(
                             val eDate = endDate.trim().ifBlank { sDate }
                             val sTime = startTime.trim().ifBlank { "09:00" }
                             val eTime = endTime.trim().ifBlank { "13:00" }
-                            if (eDate < sDate) {
-                                scheduleError = "La fecha de fin no puede ser anterior a la de inicio."
-                                return@Button
-                            }
-                            if (eDate == sDate && eTime <= sTime) {
-                                scheduleError = "La hora de fin debe ser posterior a la de inicio."
+                            val validationError = validateScheduleRange(sDate, eDate, sTime, eTime)
+                            if (validationError != null) {
+                                scheduleError = validationError
                                 return@Button
                             }
                             scheduleError = null

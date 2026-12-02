@@ -419,6 +419,8 @@ fun ConvocatoriaDetailScreen(
                         }
 
                         // Perfil de la ONG anfitriona y calificaciones de estudiantes
+                        val isOwnProject = currentUserId != null &&
+                            currentUserId == convocatoria.organizationId.toLong()
                         DetailSection(title = "Organización Anfitriona") {
                             Text(
                                 text = organizationProfile?.organizationName?.ifBlank { null }
@@ -455,76 +457,84 @@ fun ConvocatoriaDetailScreen(
                                 )
                             }
 
-                            Spacer(Modifier.height(10.dp))
-                            val avgOrg = if (organizationReviews.isNotEmpty()) {
-                                String.format("%.1f★", organizationReviews.map { it.score }.average())
-                            } else {
-                                "Sin calificaciones"
-                            }
-                            Text(
-                                text = bvText("Calificaciones de estudiantes: $avgOrg (${organizationReviews.size})"),
-                                fontWeight = FontWeight.SemiBold,
-                                color = DetailOrange,
-                                fontSize = 13.sp
-                            )
-                            if (organizationReviews.isEmpty()) {
+                            if (!isOrganization || isOwnProject) {
+                                Spacer(Modifier.height(10.dp))
+                                val avgOrg = if (organizationReviews.isNotEmpty()) {
+                                    String.format("%.1f★", organizationReviews.map { it.score }.average())
+                                } else {
+                                    "Sin calificaciones"
+                                }
                                 Text(
-                                    text = bvText("Aún no hay reseñas para esta organización."),
-                                    fontSize = 12.sp,
-                                    color = DetailSecondary
+                                    text = bvText("Calificaciones de estudiantes: $avgOrg (${organizationReviews.size})"),
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = DetailOrange,
+                                    fontSize = 13.sp
                                 )
-                            } else {
-                                organizationReviews.take(5).forEach { rev ->
-                                    Spacer(Modifier.height(6.dp))
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = DetailBackground,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Column(modifier = Modifier.padding(10.dp)) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween
-                                            ) {
-                                                Text(
-                                                    text = rev.evaluadorName
-                                                        ?: rev.evaluadorUsername
-                                                        ?: "Voluntario #${rev.evaluadorId}",
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    fontSize = 12.sp
-                                                )
-                                                Text(
-                                                    text = "${rev.score}/5 ★ · ${rev.fecha}",
-                                                    color = DetailOrange,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 12.sp
-                                                )
-                                            }
-                                            if (!rev.evaluadorUsername.isNullOrBlank()) {
-                                                Text(
-                                                    text = rev.evaluadorUsername,
-                                                    fontSize = 11.sp,
-                                                    color = DetailSecondary
-                                                )
-                                            }
-                                            if (!rev.feedback.isNullOrBlank()) {
-                                                Text(
-                                                    text = rev.feedback,
-                                                    fontSize = 12.sp,
-                                                    color = DetailText,
-                                                    modifier = Modifier.padding(top = 3.dp)
-                                                )
+                                if (organizationReviews.isEmpty()) {
+                                    Text(
+                                        text = bvText("Aún no hay reseñas para esta organización."),
+                                        fontSize = 12.sp,
+                                        color = DetailSecondary
+                                    )
+                                } else {
+                                    organizationReviews.take(5).forEach { rev ->
+                                        Spacer(Modifier.height(6.dp))
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = DetailBackground,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Column(modifier = Modifier.padding(10.dp)) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Text(
+                                                        text = rev.evaluadorName
+                                                            ?.takeIf { it.isNotBlank() }
+                                                            ?: rev.evaluadorUsername?.takeIf { it.isNotBlank() }
+                                                            ?: "Voluntario #${rev.evaluadorId}",
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        fontSize = 12.sp
+                                                    )
+                                                    Text(
+                                                        text = "${rev.score}/5 ★ · ${rev.fecha}",
+                                                        color = DetailOrange,
+                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = 12.sp
+                                                    )
+                                                }
+                                                if (!rev.evaluadorUsername.isNullOrBlank()) {
+                                                    Text(
+                                                        text = "@${rev.evaluadorUsername}",
+                                                        fontSize = 11.sp,
+                                                        color = DetailSecondary
+                                                    )
+                                                }
+                                                if (!rev.feedback.isNullOrBlank()) {
+                                                    Text(
+                                                        text = rev.feedback,
+                                                        fontSize = 12.sp,
+                                                        color = DetailText,
+                                                        modifier = Modifier.padding(top = 3.dp)
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
+                            } else {
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = bvText("Los comentarios y calificaciones detalladas solo son visibles para los proyectos de tu propia ONG."),
+                                    fontSize = 12.sp,
+                                    color = DetailSecondary
+                                )
                             }
                         }
 
-                        // Participantes y calificaciones (vista Organización en Explorer, propio o de otra ONG)
-                        if (isOrganization) {
-                            val isOwnProject = currentUserId != null &&
-                                currentUserId == convocatoria.organizationId.toLong()
+                        // Participantes y calificaciones (solo visible para la ONG dueña del proyecto)
+                        if (isOrganization && isOwnProject) {
                             DetailSection(title = "Participantes y Calificaciones (${participantRatings.size})") {
                                 if (!reviewFeedback.isNullOrBlank()) {
                                     Text(
@@ -725,6 +735,8 @@ fun ConvocatoriaDetailScreen(
                                                 isApplying = false
                                                 showApplyDialog = false
                                                 hasApplied = true
+                                                viewModel.selectConvocatoriaById(convocatoriaId)
+                                                viewModel.loadConvocatorias()
                                             },
                                             { err ->
                                                 isApplying = false

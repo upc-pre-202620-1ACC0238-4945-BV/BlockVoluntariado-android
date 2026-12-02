@@ -29,9 +29,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.blockvoluntariado.core.ui.CONVOCATORIA_CAUSES
+import com.example.blockvoluntariado.core.ui.CauseDropdownField
 import com.example.blockvoluntariado.core.ui.PeruDistrictDropdown
+import com.example.blockvoluntariado.core.ui.PickerDateField
+import com.example.blockvoluntariado.core.ui.PickerTimeField
 import com.example.blockvoluntariado.core.ui.theme.BvUi
 import com.example.blockvoluntariado.core.ui.theme.bvText
+import com.example.blockvoluntariado.core.ui.validateScheduleRange
 import java.time.LocalDate
 
 @Composable
@@ -59,7 +64,7 @@ fun CreateConvocatoriaDialog(
 ) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var causeType by remember { mutableStateOf("Environment") }
+    var causeType by remember { mutableStateOf(CONVOCATORIA_CAUSES.first()) }
     var vacancies by remember { mutableStateOf("15") }
     var district by remember { mutableStateOf("Miraflores") }
     var address by remember { mutableStateOf("Av. Larco 400, Lima") }
@@ -107,12 +112,10 @@ fun CreateConvocatoriaDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = causeType,
-                        onValueChange = { causeType = it },
-                        label = { Text(bvText("Causa")) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp),
+                    CauseDropdownField(
+                        selectedCause = causeType,
+                        onCauseSelected = { causeType = it },
+                        label = "Causa",
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
@@ -122,7 +125,7 @@ fun CreateConvocatoriaDialog(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.weight(0.7f)
+                        modifier = Modifier.weight(0.65f)
                     )
                 }
                 PeruDistrictDropdown(
@@ -141,43 +144,45 @@ fun CreateConvocatoriaDialog(
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    PickerDateField(
                         value = startDate,
-                        onValueChange = { startDate = it },
-                        label = { Text(bvText("Fecha inicio")) },
-                        placeholder = { Text("YYYY-MM-DD") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp),
+                        onDateSelected = { picked ->
+                            startDate = picked
+                            if (endDate < picked) endDate = picked
+                            scheduleError = null
+                        },
+                        label = "Fecha inicio",
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    PickerDateField(
                         value = endDate,
-                        onValueChange = { endDate = it },
-                        label = { Text(bvText("Fecha fin")) },
-                        placeholder = { Text("YYYY-MM-DD") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp),
+                        onDateSelected = { picked ->
+                            endDate = picked
+                            scheduleError = null
+                        },
+                        label = "Fecha fin",
+                        minDateIso = startDate,
                         modifier = Modifier.weight(1f)
                     )
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    PickerTimeField(
                         value = startTime,
-                        onValueChange = { startTime = it },
-                        label = { Text(bvText("Hora inicio")) },
-                        placeholder = { Text("09:00") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp),
+                        onTimeSelected = { picked ->
+                            startTime = picked
+                            scheduleError = null
+                        },
+                        label = "Hora inicio",
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    PickerTimeField(
                         value = endTime,
-                        onValueChange = { endTime = it },
-                        label = { Text(bvText("Hora fin")) },
-                        placeholder = { Text("13:00") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp),
+                        onTimeSelected = { picked ->
+                            endTime = picked
+                            scheduleError = null
+                        },
+                        label = "Hora fin",
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -224,12 +229,9 @@ fun CreateConvocatoriaDialog(
                             val eDate = endDate.trim().ifBlank { sDate }
                             val sTime = startTime.trim().ifBlank { "09:00" }
                             val eTime = endTime.trim().ifBlank { "13:00" }
-                            if (eDate < sDate) {
-                                scheduleError = "La fecha de fin no puede ser anterior a la de inicio."
-                                return@Button
-                            }
-                            if (eDate == sDate && eTime <= sTime) {
-                                scheduleError = "La hora de fin debe ser posterior a la de inicio."
+                            val validationError = validateScheduleRange(sDate, eDate, sTime, eTime)
+                            if (validationError != null) {
+                                scheduleError = validationError
                                 return@Button
                             }
                             scheduleError = null
