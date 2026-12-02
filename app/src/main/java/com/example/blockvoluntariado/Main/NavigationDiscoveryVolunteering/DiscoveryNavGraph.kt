@@ -51,7 +51,10 @@ fun NavGraphBuilder.discoveryNavGraph(navController: NavController) {
                 postActionViewModel.apply(id.toLong(), motivation, onDone, onError)
             },
             onNavigateToApplications = {
-                navController.navigate(com.example.blockvoluntariado.feature.application.navigation.MyApplicationsRoute)
+                navController.navigate(com.example.blockvoluntariado.feature.application.navigation.MyApplicationsRoute) {
+                    popUpTo(HomeRoute) { inclusive = false }
+                    launchSingleTop = true
+                }
             }
         )
     }

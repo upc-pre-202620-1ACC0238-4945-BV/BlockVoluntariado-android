@@ -27,6 +27,10 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), OnNavigateToDetail: (
     val context = LocalContext.current
     val state = viewModel.state.collectAsStateWithLifecycle().value
 
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.loadConvocatorias()
+    }
+
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { _ ->

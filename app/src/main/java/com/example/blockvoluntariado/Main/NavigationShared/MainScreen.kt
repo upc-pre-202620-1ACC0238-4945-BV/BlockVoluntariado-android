@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -83,10 +85,7 @@ fun MainScreen(
 
     // Comprobar si estamos en una pestaña principal
     val onMainTab = NavigationItem.entries.any { item ->
-
-        currentDestination?.route?.contains(
-            item.route::class.simpleName.orEmpty()
-        ) == true
+        currentDestination?.hierarchy?.any { it.hasRoute(item.route::class) } == true
     }
 
     // Mostrar Atrás en pantallas secundarias
