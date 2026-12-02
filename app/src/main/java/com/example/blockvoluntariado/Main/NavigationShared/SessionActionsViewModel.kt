@@ -72,7 +72,7 @@ class SessionActionsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             while (isActive) {
                 refreshNotifications()
-                delay(20_000L)
+                delay(10_000L)
             }
         }
     }
