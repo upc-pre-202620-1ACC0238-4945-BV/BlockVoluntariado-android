@@ -5,6 +5,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.MusicOff
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,7 +30,9 @@ fun MainExtraTopBar(
     showBack: Boolean,
     onBack: () -> Unit,
     isMusicPlaying: Boolean? = null,
-    onToggleMusic: (() -> Unit)? = null
+    onToggleMusic: (() -> Unit)? = null,
+    unreadNotificationsCount: Int = 0,
+    onOpenNotifications: (() -> Unit)? = null
 ) {
     TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
@@ -56,6 +61,28 @@ fun MainExtraTopBar(
             }
         },
         actions = {
+            if (onOpenNotifications != null) {
+                IconButton(onClick = onOpenNotifications) {
+                    BadgedBox(
+                        badge = {
+                            if (unreadNotificationsCount > 0) {
+                                Badge {
+                                    Text(
+                                        text = if (unreadNotificationsCount > 99) "99+" else unreadNotificationsCount.toString()
+                                    )
+                                }
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Notifications,
+                            contentDescription = bvText("Notificaciones"),
+                            tint = BvUi.headerText,
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
+                }
+            }
             if (isMusicPlaying != null && onToggleMusic != null) {
                 IconButton(onClick = onToggleMusic) {
                     Icon(

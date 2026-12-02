@@ -60,6 +60,9 @@ fun MainScreen(
     val currentUsername by
     sessionActions.currentUsername.collectAsStateWithLifecycle()
 
+    val unreadNotificationsCount by
+    sessionActions.unreadNotificationsCount.collectAsStateWithLifecycle()
+
     // Verificar si se está cerrando la sesión
     val isSigningOut by
     sessionActions.isSigningOut.collectAsStateWithLifecycle()
@@ -71,6 +74,10 @@ fun MainScreen(
     // Detectar la pantalla actual
     val navBackStackEntry by
     navController.currentBackStackEntryAsState()
+
+    androidx.compose.runtime.LaunchedEffect(navBackStackEntry?.destination?.route) {
+        sessionActions.refreshNotifications()
+    }
 
     val currentDestination = navBackStackEntry?.destination
 
@@ -104,6 +111,14 @@ fun MainScreen(
 
                 onToggleMusic = {
                     music.toggle()
+                },
+
+                unreadNotificationsCount = unreadNotificationsCount,
+
+                onOpenNotifications = {
+                    navController.navigate(NotificationsInboxRoute) {
+                        launchSingleTop = true
+                    }
                 }
             )
         },

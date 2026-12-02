@@ -1,11 +1,17 @@
 package com.example.blockvoluntariado
 
-import android.os.Bundle
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import com.example.blockvoluntariado.core.notifications.LocalNotificationSoundHelper
 import com.example.blockvoluntariado.core.ui.theme.rememberAppearanceState
 import com.example.blockvoluntariado.core.ui.theme.withSavedLanguage
 import com.example.blockvoluntariado.core.ui.theme.LocalAppearanceState
@@ -26,12 +32,21 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase.withSavedLanguage())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocalNotificationSoundHelper.ensureChannel(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         enableEdgeToEdge()
         setContent {
             val appearance = rememberAppearanceState(LocalContext.current)
