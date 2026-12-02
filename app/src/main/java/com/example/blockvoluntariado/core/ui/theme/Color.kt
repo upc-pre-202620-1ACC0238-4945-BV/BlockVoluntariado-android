@@ -2,7 +2,7 @@ package com.example.blockvoluntariado.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Bocetos de figma-tb1: azul institucional para encabezados, naranja para CTA.
+// Paleta institucional: azul principal para encabezados y naranja para llamadas a la acción.
 val BVBlue = Color(0xFF075A94)
 val BVOrange = Color(0xFFFF6D24)
 val BVElectricBlue = Color(0xFF066DFF)

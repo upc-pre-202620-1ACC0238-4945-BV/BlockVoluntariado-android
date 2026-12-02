@@ -22,7 +22,7 @@ private val LightColors = lightColorScheme(
     errorContainer = Color(0xFFFFE5E8), onErrorContainer = Color(0xFF831721)
 )
 
-// Inversión solicitada: azul → naranja, naranja → azul y blanco → negro.
+// Esquema oscuro con contraste invertido sobre superficies oscuras.
 private val DarkColors = darkColorScheme(
     primary = Color(0xFFFFA46E), onPrimary = Color(0xFF442007),
     primaryContainer = Color(0xFF65341B), onPrimaryContainer = Color(0xFFFFE7D9),

@@ -2,7 +2,7 @@ package com.example.blockvoluntariado.core.ui.theme
 
 import androidx.compose.runtime.Composable
 
-/** Pantallas existentes traducidas sin tocar modelos, rutas ni los datos del backend. */
+/** Diccionario bilingüe ES/EN utilizado por la capa de presentación. */
 private val bilingualLabels = mapOf(
     "Explorar" to "Explore",
     "Postulaciones" to "Applications",
