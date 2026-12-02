@@ -7,5 +7,6 @@ data class UpdateVolunteerProfileRequestDto(
     @SerializedName("lastName") val lastName: String,
     @SerializedName("universityName") val universityName: String,
     @SerializedName("studentCode") val studentCode: String,
-    @SerializedName("phoneNumber") val phoneNumber: String
+    @SerializedName("phoneNumber") val phoneNumber: String,
+    @SerializedName("dniDocument") val dniDocument: String? = null
 )

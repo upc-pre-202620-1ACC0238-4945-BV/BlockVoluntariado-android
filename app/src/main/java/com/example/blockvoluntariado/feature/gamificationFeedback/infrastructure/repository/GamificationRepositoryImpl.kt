@@ -3,6 +3,7 @@ package com.example.blockvoluntariado.feature.gamificationFeedback.infrastructur
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.DigitalCertificate
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.Evaluacion
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.GamificationProfile
+import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.ParticipantRatingSummary
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.VolunteerHistoryItem
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.repository.GamificationRepository
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.GamificationService
@@ -91,6 +92,15 @@ class GamificationRepositoryImpl @Inject constructor(
     override suspend fun getReviewsByTarget(targetId: Long): Result<List<Evaluacion>> {
         return try {
             val dtoList = service.getReviewsByTarget(targetId)
+            Result.success(dtoList.map { it.toDomain() })
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getParticipantRatingsByConvocatoria(convocatoriaId: Long): Result<List<ParticipantRatingSummary>> {
+        return try {
+            val dtoList = service.getParticipantRatingsByConvocatoria(convocatoriaId)
             Result.success(dtoList.map { it.toDomain() })
         } catch (e: Exception) {
             Result.failure(e)

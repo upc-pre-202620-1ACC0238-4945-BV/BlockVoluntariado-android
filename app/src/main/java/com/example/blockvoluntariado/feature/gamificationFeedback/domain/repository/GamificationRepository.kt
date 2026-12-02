@@ -3,6 +3,7 @@ package com.example.blockvoluntariado.feature.gamificationFeedback.domain.reposi
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.DigitalCertificate
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.Evaluacion
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.GamificationProfile
+import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.ParticipantRatingSummary
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.VolunteerHistoryItem
 
 interface GamificationRepository {
@@ -13,6 +14,8 @@ interface GamificationRepository {
     suspend fun submitReviewVolunteer(volunteerId: Long, orgId: Long, score: Int, feedback: String?): Result<Evaluacion>
     suspend fun submitReviewOrganization(ongId: Long, volunteerId: Long, score: Int, feedback: String?): Result<Evaluacion>
     suspend fun getReviewsByTarget(targetId: Long): Result<List<Evaluacion>>
+    suspend fun getParticipantRatingsByConvocatoria(convocatoriaId: Long): Result<List<ParticipantRatingSummary>> =
+        Result.success(emptyList())
     suspend fun issueCertificate(
         volunteerId: Long,
         convocatoriaId: Long,

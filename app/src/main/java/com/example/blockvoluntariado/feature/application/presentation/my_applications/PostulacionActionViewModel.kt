@@ -5,7 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.example.blockvoluntariado.core.storage.TokenManager
 import com.example.blockvoluntariado.feature.application.domain.usecase.ApplyToConvocatoriaUseCase
 import com.example.blockvoluntariado.feature.application.domain.usecase.GetMyApplicationsUseCase
+import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.Evaluacion
+import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.ParticipantRatingSummary
+import com.example.blockvoluntariado.feature.gamificationFeedback.domain.repository.GamificationRepository
+import com.example.blockvoluntariado.feature.participationTracking.domain.model.EstadoActividad
+import com.example.blockvoluntariado.feature.participationTracking.domain.repository.ParticipationRepository
+import com.example.blockvoluntariado.feature.volunteerProfile.infrastructure.Remote.OrganizationProfileDto
+import com.example.blockvoluntariado.feature.volunteerProfile.infrastructure.Remote.OrganizationService
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
@@ -16,6 +24,9 @@ import javax.inject.Inject
 class PostulacionActionViewModel @Inject constructor(
     private val applyToConvocatoriaUseCase: ApplyToConvocatoriaUseCase,
     private val getMyApplicationsUseCase: GetMyApplicationsUseCase,
+    private val organizationService: OrganizationService,
+    private val gamificationRepository: GamificationRepository,
+    private val participationRepository: ParticipationRepository,
     private val tokenManager: TokenManager
 ) : ViewModel() {
 
@@ -28,18 +39,57 @@ class PostulacionActionViewModel @Inject constructor(
     private val _isOrganization = MutableStateFlow(false)
     val isOrganization = _isOrganization.asStateFlow()
 
+    private val _currentUserId = MutableStateFlow<Long?>(null)
+    val currentUserId = _currentUserId.asStateFlow()
+
     private val _existingStatus = MutableStateFlow<String?>(null)
     val existingStatus = _existingStatus.asStateFlow()
 
-    fun loadContext(convocatoriaId: Long) {
-        viewModelScope.launch {
+    private val _organizationProfile = MutableStateFlow<OrganizationProfileDto?>(null)
+    val organizationProfile = _organizationProfile.asStateFlow()
+
+    private val _organizationReviews = MutableStateFlow<List<Evaluacion>>(emptyList())
+    val organizationReviews = _organizationReviews.asStateFlow()
+
+    private val _participantRatings = MutableStateFlow<List<ParticipantRatingSummary>>(emptyList())
+    val participantRatings = _participantRatings.asStateFlow()
+
+    private val _isActivityCompleted = MutableStateFlow(false)
+    val isActivityCompleted = _isActivityCompleted.asStateFlow()
+
+    private val _reviewFeedback = MutableStateFlow<String?>(null)
+    val reviewFeedback = _reviewFeedback.asStateFlow()
+
+    fun loadContext(convocatoriaId: Long, organizationId: Long? = null) {
+        viewModelScope.launch(Dispatchers.IO) {
             val role = tokenManager.roleFlow.firstOrNull()
+            val userId = tokenManager.userIdFlow.firstOrNull()
             val isOrg = role.equals("ROLE_ORGANIZATION", ignoreCase = true)
             _isOrganization.value = isOrg
+            _currentUserId.value = userId
+
+            if (organizationId != null && organizationId > 0L) {
+                runCatching { organizationService.getOrganizationProfileByUserId(organizationId) }
+                    .onSuccess { resp ->
+                        if (resp.isSuccessful && resp.body() != null) {
+                            _organizationProfile.value = resp.body()
+                        }
+                    }
+                gamificationRepository.getReviewsByTarget(organizationId)
+                    .onSuccess { _organizationReviews.value = it }
+            }
+
             if (isOrg) {
                 _existingStatus.value = null
+                gamificationRepository.getParticipantRatingsByConvocatoria(convocatoriaId)
+                    .onSuccess { _participantRatings.value = it }
+                participationRepository.getActividadByConvocatoria(convocatoriaId)
+                    .onSuccess { act ->
+                        _isActivityCompleted.value = act.status == EstadoActividad.COMPLETADA
+                    }
                 return@launch
             }
+
             val volunteerId = tokenManager.volunteerIdFlow.firstOrNull()
             if (volunteerId != null && volunteerId > 0L) {
                 getMyApplicationsUseCase(volunteerId).onSuccess { list ->
@@ -48,6 +98,25 @@ class PostulacionActionViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun submitVolunteerReview(volunteerId: Long, score: Int, feedback: String?, convocatoriaId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val orgUserId = _currentUserId.value ?: tokenManager.userIdFlow.firstOrNull() ?: return@launch
+            gamificationRepository.submitReviewVolunteer(volunteerId, orgUserId, score, feedback)
+                .onSuccess {
+                    _reviewFeedback.value = "Calificación de $score★ registrada para el voluntario."
+                    gamificationRepository.getParticipantRatingsByConvocatoria(convocatoriaId)
+                        .onSuccess { _participantRatings.value = it }
+                }
+                .onFailure { err ->
+                    _reviewFeedback.value = err.message ?: "No se pudo enviar la calificación."
+                }
+        }
+    }
+
+    fun clearReviewFeedback() {
+        _reviewFeedback.value = null
     }
 
     fun apply(

@@ -377,7 +377,7 @@ fun LogrosCertificadosScreen(
                                 onViewDetail = { viewModel.selectCertificate(cert) },
                                 onEvaluate = {
                                     viewModel.openReviewDialog(
-                                        targetId = cert.convocatoriaId,
+                                        targetId = cert.organizationId ?: cert.convocatoriaId,
                                         targetName = cert.organizationName,
                                         isOrg = true
                                     )

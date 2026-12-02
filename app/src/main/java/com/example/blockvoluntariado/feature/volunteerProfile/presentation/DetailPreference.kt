@@ -5,6 +5,8 @@ import com.example.blockvoluntariado.core.ui.theme.bvText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +20,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -55,6 +64,7 @@ private val PreferenceSuccess: Color
 private val PreferenceError: Color
     @Composable get() = MaterialTheme.colorScheme.error
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DetailPreference(
     volunteerId: Int,
@@ -64,15 +74,37 @@ fun DetailPreference(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val preferences = state.preferences ?: state.volunteer?.preferences
 
-    var causes by remember {
-        mutableStateOf("")
+    val causeOptions = remember {
+        listOf(
+            "Environment",
+            "Education",
+            "Community",
+            "Health",
+            "Technology",
+            "Social Impact",
+            "Animal Welfare"
+        )
     }
-    var availability by remember {
-        mutableStateOf("")
+    val availabilityOptions = remember {
+        listOf(
+            "Fines de semana",
+            "Entre semana (mañanas)",
+            "Entre semana (tardes)",
+            "Noches",
+            "Tiempo completo",
+            "Horario flexible"
+        )
     }
-    var modality by remember {
-        mutableStateOf("")
+    val modalityOptions = remember {
+        listOf("Presencial", "Virtual", "Híbrida")
     }
+
+    var selectedCauses by remember { mutableStateOf<List<String>>(emptyList()) }
+    var availability by remember { mutableStateOf("Fines de semana") }
+    var modality by remember { mutableStateOf("Presencial") }
+    var causesExpanded by remember { mutableStateOf(false) }
+    var availabilityExpanded by remember { mutableStateOf(false) }
+    var modalityExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(volunteerId) {
         if (state.volunteer == null) {
@@ -82,9 +114,9 @@ fun DetailPreference(
 
     LaunchedEffect(preferences) {
         if (preferences != null) {
-            causes = preferences.causes.joinToString(", ")
-            availability = preferences.availability
-            modality = preferences.preferredModality
+            selectedCauses = preferences.causes.map { it.trim() }.filter { it.isNotBlank() }
+            if (preferences.availability.isNotBlank()) availability = preferences.availability
+            if (preferences.preferredModality.isNotBlank()) modality = preferences.preferredModality
         }
     }
 
@@ -142,10 +174,8 @@ fun DetailPreference(
                     color = PreferenceBlue
                 )
 
-                // Causas de interés
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                // Causas de interés (desplegable multi-selección)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = bvText("Causas de interés"),
                         style = MaterialTheme.typography.labelLarge,
@@ -153,26 +183,64 @@ fun DetailPreference(
                         fontWeight = FontWeight.SemiBold
                     )
 
-                    OutlinedTextField(
-                        value = causes,
-                        onValueChange = { causes = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
-                            Text(bvText("Educación, medio ambiente..."))
-                        },
-                        supportingText = {
-                            Text(bvText("Separa las causas mediante comas."))
-                        },
-                        minLines = 2,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = preferenceFieldColors()
-                    )
+                    ExposedDropdownMenuBox(
+                        expanded = causesExpanded,
+                        onExpandedChange = { causesExpanded = !causesExpanded }
+                    ) {
+                        OutlinedTextField(
+                            value = if (selectedCauses.isEmpty()) "Selecciona causas..." else selectedCauses.joinToString(", "),
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
+                                .fillMaxWidth(),
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = causesExpanded) },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = preferenceFieldColors()
+                        )
+                        ExposedDropdownMenu(
+                            expanded = causesExpanded,
+                            onDismissRequest = { causesExpanded = false }
+                        ) {
+                            causeOptions.forEach { option ->
+                                val isChecked = selectedCauses.any { it.equals(option, ignoreCase = true) }
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(checked = isChecked, onCheckedChange = null)
+                                            Spacer(Modifier.height(0.dp).padding(horizontal = 4.dp))
+                                            Text(bvText(option))
+                                        }
+                                    },
+                                    onClick = {
+                                        selectedCauses = if (isChecked) {
+                                            selectedCauses.filterNot { it.equals(option, ignoreCase = true) }
+                                        } else {
+                                            selectedCauses + option
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    if (selectedCauses.isNotEmpty()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            selectedCauses.forEach { cause ->
+                                InputChip(
+                                    selected = true,
+                                    onClick = {
+                                        selectedCauses = selectedCauses.filterNot { it == cause }
+                                    },
+                                    label = { Text(bvText(cause)) }
+                                )
+                            }
+                        }
+                    }
                 }
 
-                // Disponibilidad
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                // Disponibilidad (desplegable)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = bvText("Disponibilidad"),
                         style = MaterialTheme.typography.labelLarge,
@@ -180,23 +248,41 @@ fun DetailPreference(
                         fontWeight = FontWeight.SemiBold
                     )
 
-                    OutlinedTextField(
-                        value = availability,
-                        onValueChange = { availability = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
-                            Text(bvText("Ej. fines de semana"))
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = preferenceFieldColors()
-                    )
+                    ExposedDropdownMenuBox(
+                        expanded = availabilityExpanded,
+                        onExpandedChange = { availabilityExpanded = !availabilityExpanded }
+                    ) {
+                        OutlinedTextField(
+                            value = availability,
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
+                                .fillMaxWidth(),
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = availabilityExpanded) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(10.dp),
+                            colors = preferenceFieldColors()
+                        )
+                        ExposedDropdownMenu(
+                            expanded = availabilityExpanded,
+                            onDismissRequest = { availabilityExpanded = false }
+                        ) {
+                            availabilityOptions.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(bvText(option)) },
+                                    onClick = {
+                                        availability = option
+                                        availabilityExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
 
-                // Modalidad
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                // Modalidad preferida (desplegable)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = bvText("Modalidad preferida"),
                         style = MaterialTheme.typography.labelLarge,
@@ -204,17 +290,37 @@ fun DetailPreference(
                         fontWeight = FontWeight.SemiBold
                     )
 
-                    OutlinedTextField(
-                        value = modality,
-                        onValueChange = { modality = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
-                            Text(bvText("Presencial, virtual o híbrida"))
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = preferenceFieldColors()
-                    )
+                    ExposedDropdownMenuBox(
+                        expanded = modalityExpanded,
+                        onExpandedChange = { modalityExpanded = !modalityExpanded }
+                    ) {
+                        OutlinedTextField(
+                            value = modality,
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
+                                .fillMaxWidth(),
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = modalityExpanded) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(10.dp),
+                            colors = preferenceFieldColors()
+                        )
+                        ExposedDropdownMenu(
+                            expanded = modalityExpanded,
+                            onDismissRequest = { modalityExpanded = false }
+                        ) {
+                            modalityOptions.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(bvText(option)) },
+                                    onClick = {
+                                        modality = option
+                                        modalityExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -274,7 +380,7 @@ fun DetailPreference(
                 onClick = {
                     viewModel.savePreferences(
                         volunteerId,
-                        causes,
+                        selectedCauses.joinToString(", "),
                         availability,
                         modality
                     )

@@ -64,13 +64,12 @@ fun DetailProfile(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    var firstName by remember {
-        mutableStateOf("")
-    }
-
-    var lastName by remember {
-        mutableStateOf("")
-    }
+    var firstName by remember { mutableStateOf("") }
+    var lastName by remember { mutableStateOf("") }
+    var dniDocument by remember { mutableStateOf("") }
+    var universityName by remember { mutableStateOf("UPC") }
+    var studentCode by remember { mutableStateOf("") }
+    var phoneNumber by remember { mutableStateOf("") }
 
     LaunchedEffect(volunteerId) {
         if (state.volunteer == null) {
@@ -78,10 +77,14 @@ fun DetailProfile(
         }
     }
 
-    LaunchedEffect(state.volunteer?.name) {
-        state.volunteer?.name?.let { name ->
-            firstName = name.firstName
-            lastName = name.lastName
+    LaunchedEffect(state.volunteer) {
+        state.volunteer?.let { v ->
+            firstName = v.name.firstName
+            lastName = v.name.lastName
+            dniDocument = v.dniDocument
+            universityName = v.universityName.ifBlank { "UPC" }
+            studentCode = v.studentCode
+            phoneNumber = v.phoneNumber
         }
     }
 
@@ -186,6 +189,82 @@ fun DetailProfile(
                         colors = profileFieldColors()
                     )
                 }
+
+                // DNI
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = bvText("DNI"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ProfileText,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OutlinedTextField(
+                        value = dniDocument,
+                        onValueChange = { dniDocument = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(bvText("Ej. 71234567")) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
+                        colors = profileFieldColors()
+                    )
+                }
+
+                // Universidad
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = bvText("Universidad"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ProfileText,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OutlinedTextField(
+                        value = universityName,
+                        onValueChange = { universityName = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(bvText("Ej. UPC")) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
+                        colors = profileFieldColors()
+                    )
+                }
+
+                // Código de estudiante
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = bvText("Código de estudiante"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ProfileText,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OutlinedTextField(
+                        value = studentCode,
+                        onValueChange = { studentCode = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(bvText("Ej. U202412345")) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
+                        colors = profileFieldColors()
+                    )
+                }
+
+                // Teléfono
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = bvText("Teléfono"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ProfileText,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OutlinedTextField(
+                        value = phoneNumber,
+                        onValueChange = { phoneNumber = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(bvText("Ej. +51 999888777")) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
+                        colors = profileFieldColors()
+                    )
+                }
             }
         }
 
@@ -246,9 +325,13 @@ fun DetailProfile(
             Button(
                 onClick = {
                     viewModel.saveProfile(
-                        volunteerId,
-                        firstName.trim(),
-                        lastName.trim()
+                        id = volunteerId,
+                        firstName = firstName.trim(),
+                        lastName = lastName.trim(),
+                        dniDocument = dniDocument.trim(),
+                        universityName = universityName.trim(),
+                        studentCode = studentCode.trim(),
+                        phoneNumber = phoneNumber.trim()
                     )
                 },
                 modifier = Modifier.weight(1.5f),

@@ -5,6 +5,7 @@ import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.EvaluacionDto
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.GamificationProfileDto
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.IssueCertificateRequestDto
+import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.ParticipantRatingSummaryDto
 import com.example.blockvoluntariado.feature.gamificationFeedback.infrastructure.remote.dto.VolunteerHistoryItemDto
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -55,4 +56,9 @@ interface GamificationService {
     suspend fun getReviewsByTarget(
         @Path("targetId") targetId: Long
     ): List<EvaluacionDto>
+
+    @GET("v1/evaluaciones/convocatoria/{convocatoriaId}/participantes")
+    suspend fun getParticipantRatingsByConvocatoria(
+        @Path("convocatoriaId") convocatoriaId: Long
+    ): List<ParticipantRatingSummaryDto>
 }

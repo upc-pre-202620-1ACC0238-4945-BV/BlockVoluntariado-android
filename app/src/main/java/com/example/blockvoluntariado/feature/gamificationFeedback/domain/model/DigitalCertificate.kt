@@ -4,6 +4,7 @@ data class DigitalCertificate(
     val id: Long,
     val volunteerId: Long,
     val convocatoriaId: Long,
+    val organizationId: Long? = null,
     val verificationHash: String,
     val accreditedHours: Int,
     val pdfDownloadUrl: String?,

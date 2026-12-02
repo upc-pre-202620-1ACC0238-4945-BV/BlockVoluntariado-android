@@ -2,6 +2,8 @@ package com.example.blockvoluntariado.feature.volunteerProfile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.blockvoluntariado.core.storage.TokenManager
+import com.example.blockvoluntariado.feature.gamificationFeedback.domain.repository.GamificationRepository
 import com.example.blockvoluntariado.feature.volunteerProfile.application.GetVoluntarioProfileByIdUseCase
 import com.example.blockvoluntariado.feature.volunteerProfile.application.GetVolunteerPreferencesByIdUseCase
 import com.example.blockvoluntariado.feature.volunteerProfile.application.UpdateVolunteerPreferencesUseCase
@@ -16,6 +18,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -26,7 +29,9 @@ class ProfileHomeViewModel @Inject constructor(
     private val getVolunteerPreferences: GetVolunteerPreferencesByIdUseCase,
     private val updateVolunteerProfile: UpdateVolunteerProfileUseCase,
     private val updateVolunteerPreferences: UpdateVolunteerPreferencesUseCase,
-    private val organizationService: OrganizationService
+    private val organizationService: OrganizationService,
+    private val gamificationRepository: GamificationRepository,
+    private val tokenManager: TokenManager
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileHomeUiState())
@@ -73,7 +78,15 @@ class ProfileHomeViewModel @Inject constructor(
         }
     }
 
-    fun saveProfile(id: Int, firstName: String, lastName: String) {
+    fun saveProfile(
+        id: Int,
+        firstName: String,
+        lastName: String,
+        dniDocument: String = "",
+        universityName: String = "",
+        studentCode: String = "",
+        phoneNumber: String = ""
+    ) {
         if (firstName.isBlank() || lastName.isBlank()) {
             _state.update { it.copy(errorMessage = "Completa el nombre y los apellidos.", successMessage = null) }
             return
@@ -81,12 +94,32 @@ class ProfileHomeViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
             _state.update { it.copy(isSaving = true, errorMessage = null, successMessage = null) }
-            updateVolunteerProfile(id, UpdateVolunteerProfileRequest(PersonalName(firstName.trim(), lastName.trim())))
+            val current = _state.value.volunteer
+            val resolvedDni = dniDocument.trim().ifBlank { current?.dniDocument.orEmpty() }
+            val resolvedUniversity = universityName.trim().ifBlank { current?.universityName?.ifBlank { "UPC" } ?: "UPC" }
+            val resolvedCode = studentCode.trim().ifBlank { current?.studentCode.orEmpty() }
+            val resolvedPhone = phoneNumber.trim().ifBlank { current?.phoneNumber.orEmpty() }
+            updateVolunteerProfile(
+                id,
+                UpdateVolunteerProfileRequest(
+                    personalName = PersonalName(firstName.trim(), lastName.trim()),
+                    dniDocument = resolvedDni,
+                    universityName = resolvedUniversity,
+                    studentCode = resolvedCode,
+                    phoneNumber = resolvedPhone
+                )
+            )
                 .fold(
                     onSuccess = { updated ->
                         _state.update {
                             it.copy(
-                                volunteer = updated ?: it.volunteer?.copy(name = PersonalName(firstName.trim(), lastName.trim())),
+                                volunteer = updated ?: it.volunteer?.copy(
+                                    name = PersonalName(firstName.trim(), lastName.trim()),
+                                    dniDocument = resolvedDni,
+                                    universityName = resolvedUniversity,
+                                    studentCode = resolvedCode,
+                                    phoneNumber = resolvedPhone
+                                ),
                                 isSaving = false,
                                 successMessage = "Perfil actualizado correctamente."
                             )
@@ -134,16 +167,47 @@ class ProfileHomeViewModel @Inject constructor(
     fun loadOrganizationProfile() {
         viewModelScope.launch(Dispatchers.IO) {
             _state.update { it.copy(isLoading = true, errorMessage = null) }
+            val userId = tokenManager.userIdFlow.firstOrNull() ?: 0L
+            val reviewsFuture = if (userId > 0L) {
+                gamificationRepository.getReviewsByTarget(userId).getOrDefault(emptyList())
+            } else {
+                emptyList()
+            }
             runCatching { organizationService.getMyOrganizationProfile() }
                 .onSuccess { resp ->
                     if (resp.isSuccessful && resp.body() != null) {
-                        _state.update { it.copy(isLoading = false, organizationProfile = resp.body()) }
+                        val body = resp.body()!!
+                        val orgUserId = body.userId ?: userId
+                        val finalReviews = if (orgUserId > 0L && orgUserId != userId) {
+                            gamificationRepository.getReviewsByTarget(orgUserId).getOrDefault(reviewsFuture)
+                        } else {
+                            reviewsFuture
+                        }
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                organizationProfile = body,
+                                organizationReviews = finalReviews
+                            )
+                        }
                     } else {
-                        _state.update { it.copy(isLoading = false, errorMessage = "No se pudo cargar el perfil de la ONG (${resp.code()})") }
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                organizationReviews = reviewsFuture,
+                                errorMessage = "No se pudo cargar el perfil de la ONG (${resp.code()})"
+                            )
+                        }
                     }
                 }
                 .onFailure { err ->
-                    _state.update { it.copy(isLoading = false, errorMessage = err.message ?: "No se pudo cargar el perfil de la ONG") }
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            organizationReviews = reviewsFuture,
+                            errorMessage = err.message ?: "No se pudo cargar el perfil de la ONG"
+                        )
+                    }
                 }
         }
     }

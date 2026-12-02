@@ -86,11 +86,26 @@ fun ConvocatoriaDetailScreen(
 
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val isOrganization by postActionViewModel.isOrganization.collectAsStateWithLifecycle()
+    val currentUserId by postActionViewModel.currentUserId.collectAsStateWithLifecycle()
     val existingStatus by postActionViewModel.existingStatus.collectAsStateWithLifecycle()
+    val organizationProfile by postActionViewModel.organizationProfile.collectAsStateWithLifecycle()
+    val organizationReviews by postActionViewModel.organizationReviews.collectAsStateWithLifecycle()
+    val participantRatings by postActionViewModel.participantRatings.collectAsStateWithLifecycle()
+    val isActivityCompleted by postActionViewModel.isActivityCompleted.collectAsStateWithLifecycle()
+    val reviewFeedback by postActionViewModel.reviewFeedback.collectAsStateWithLifecycle()
+
+    val selectedOrgId = state.selectedConvocatoria?.organizationId?.toLong()
+    LaunchedEffect(convocatoriaId, selectedOrgId) {
+        if (selectedOrgId != null && selectedOrgId > 0L) {
+            postActionViewModel.loadContext(convocatoriaId.toLong(), selectedOrgId)
+        }
+    }
+
     var showApplyDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var isApplying by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var hasApplied by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var applyError by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var volunteerToReview by androidx.compose.runtime.remember { mutableStateOf<Pair<Long, String>?>(null) }
 
     Scaffold(
         containerColor = DetailBackground
@@ -149,7 +164,7 @@ fun ConvocatoriaDetailScreen(
 
                 IconButton(onClick = {
                     viewModel.selectConvocatoriaById(convocatoriaId)
-                    postActionViewModel.loadContext(convocatoriaId.toLong())
+                    postActionViewModel.loadContext(convocatoriaId.toLong(), selectedOrgId)
                 }) {
                     Icon(
                         imageVector = Icons.Outlined.Refresh,
@@ -403,6 +418,194 @@ fun ConvocatoriaDetailScreen(
                             )
                         }
 
+                        // Perfil de la ONG anfitriona y calificaciones de estudiantes
+                        DetailSection(title = "Organización Anfitriona") {
+                            Text(
+                                text = organizationProfile?.organizationName?.ifBlank { null }
+                                    ?: "Organización #${convocatoria.organizationId}",
+                                fontWeight = FontWeight.Bold,
+                                color = DetailBlue,
+                                fontSize = 16.sp
+                            )
+                            if (!organizationProfile?.email.isNullOrBlank()) {
+                                Text(
+                                    text = organizationProfile!!.email,
+                                    fontSize = 12.sp,
+                                    color = DetailSecondary
+                                )
+                            }
+                            if (!organizationProfile?.ruc.isNullOrBlank()) {
+                                Text("RUC: ${organizationProfile!!.ruc}", fontSize = 12.sp, color = DetailSecondary)
+                            }
+                            if (!organizationProfile?.district.isNullOrBlank()) {
+                                Text("Distrito: ${organizationProfile!!.district}", fontSize = 12.sp, color = DetailSecondary)
+                            }
+                            if (!organizationProfile?.phoneNumber.isNullOrBlank()) {
+                                Text("Teléfono: ${organizationProfile!!.phoneNumber}", fontSize = 12.sp, color = DetailSecondary)
+                            }
+                            if (!organizationProfile?.website.isNullOrBlank()) {
+                                Text("Web: ${organizationProfile!!.website}", fontSize = 12.sp, color = DetailSecondary)
+                            }
+                            if (!organizationProfile?.description.isNullOrBlank()) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = organizationProfile!!.description.orEmpty(),
+                                    fontSize = 13.sp,
+                                    color = DetailText
+                                )
+                            }
+
+                            Spacer(Modifier.height(10.dp))
+                            val avgOrg = if (organizationReviews.isNotEmpty()) {
+                                String.format("%.1f★", organizationReviews.map { it.score }.average())
+                            } else {
+                                "Sin calificaciones"
+                            }
+                            Text(
+                                text = bvText("Calificaciones de estudiantes: $avgOrg (${organizationReviews.size})"),
+                                fontWeight = FontWeight.SemiBold,
+                                color = DetailOrange,
+                                fontSize = 13.sp
+                            )
+                            if (organizationReviews.isEmpty()) {
+                                Text(
+                                    text = bvText("Aún no hay reseñas para esta organización."),
+                                    fontSize = 12.sp,
+                                    color = DetailSecondary
+                                )
+                            } else {
+                                organizationReviews.take(5).forEach { rev ->
+                                    Spacer(Modifier.height(6.dp))
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = DetailBackground,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(modifier = Modifier.padding(10.dp)) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Text(
+                                                    text = rev.evaluadorName
+                                                        ?: rev.evaluadorUsername
+                                                        ?: "Voluntario #${rev.evaluadorId}",
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    fontSize = 12.sp
+                                                )
+                                                Text(
+                                                    text = "${rev.score}/5 ★ · ${rev.fecha}",
+                                                    color = DetailOrange,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 12.sp
+                                                )
+                                            }
+                                            if (!rev.evaluadorUsername.isNullOrBlank()) {
+                                                Text(
+                                                    text = rev.evaluadorUsername,
+                                                    fontSize = 11.sp,
+                                                    color = DetailSecondary
+                                                )
+                                            }
+                                            if (!rev.feedback.isNullOrBlank()) {
+                                                Text(
+                                                    text = rev.feedback,
+                                                    fontSize = 12.sp,
+                                                    color = DetailText,
+                                                    modifier = Modifier.padding(top = 3.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Participantes y calificaciones (vista Organización en Explorer, propio o de otra ONG)
+                        if (isOrganization) {
+                            val isOwnProject = currentUserId != null &&
+                                currentUserId == convocatoria.organizationId.toLong()
+                            DetailSection(title = "Participantes y Calificaciones (${participantRatings.size})") {
+                                if (!reviewFeedback.isNullOrBlank()) {
+                                    Text(
+                                        text = reviewFeedback!!,
+                                        color = DetailGreen,
+                                        fontSize = 12.sp,
+                                        modifier = Modifier.padding(bottom = 8.dp)
+                                    )
+                                }
+                                if (participantRatings.isEmpty()) {
+                                    Text(
+                                        text = bvText("Aún no hay participantes aceptados en este voluntariado."),
+                                        fontSize = 12.sp,
+                                        color = DetailSecondary
+                                    )
+                                } else {
+                                    participantRatings.forEach { p ->
+                                        Spacer(Modifier.height(6.dp))
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = DetailBackground,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Column(modifier = Modifier.padding(10.dp)) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(
+                                                            text = p.volunteerName,
+                                                            fontWeight = FontWeight.Bold,
+                                                            fontSize = 13.sp
+                                                        )
+                                                        if (!p.volunteerUsername.isNullOrBlank()) {
+                                                            Text(
+                                                                text = p.volunteerUsername,
+                                                                fontSize = 11.sp,
+                                                                color = DetailBlue
+                                                            )
+                                                        }
+                                                    }
+                                                    Text(
+                                                        text = if (p.totalReviews > 0) {
+                                                            "${p.averageScore}★ (${p.totalReviews})"
+                                                        } else {
+                                                            "Sin calificaciones"
+                                                        },
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        fontSize = 12.sp,
+                                                        color = DetailOrange
+                                                    )
+                                                }
+                                                p.reviews.take(2).forEach { rev ->
+                                                    if (!rev.feedback.isNullOrBlank()) {
+                                                        Text(
+                                                            text = "• ${rev.score}★ (${rev.evaluadorName ?: "ONG"}): ${rev.feedback}",
+                                                            fontSize = 11.sp,
+                                                            color = DetailSecondary,
+                                                            modifier = Modifier.padding(top = 3.dp)
+                                                        )
+                                                    }
+                                                }
+                                                if (isOwnProject && isActivityCompleted) {
+                                                    Spacer(Modifier.height(6.dp))
+                                                    TextButton(
+                                                        onClick = {
+                                                            volunteerToReview = p.volunteerId to p.volunteerName
+                                                        }
+                                                    ) {
+                                                        Text(bvText("Calificar participante"))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         Spacer(Modifier.height(16.dp))
 
                         if (isOrganization) {
@@ -486,6 +689,23 @@ fun ConvocatoriaDetailScreen(
                                 color = DetailRed,
                                 fontSize = 13.sp,
                                 modifier = Modifier.padding(bottom = 8.dp)
+                            )
+                        }
+
+                        if (volunteerToReview != null) {
+                            com.example.blockvoluntariado.feature.gamificationFeedback.presentation.recognition.EvaluacionDialog(
+                                targetName = volunteerToReview!!.second,
+                                onDismiss = { volunteerToReview = null },
+                                onSubmit = { score, feedback ->
+                                    val targetId = volunteerToReview!!.first
+                                    volunteerToReview = null
+                                    postActionViewModel.submitVolunteerReview(
+                                        volunteerId = targetId,
+                                        score = score,
+                                        feedback = feedback,
+                                        convocatoriaId = convocatoriaId.toLong()
+                                    )
+                                }
                             )
                         }
 

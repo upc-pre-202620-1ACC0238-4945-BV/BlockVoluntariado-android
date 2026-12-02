@@ -4,6 +4,7 @@ import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.D
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.Evaluacion
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.GamificationBadge
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.GamificationProfile
+import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.ParticipantRatingSummary
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.TipoEvaluador
 import com.example.blockvoluntariado.feature.gamificationFeedback.domain.model.VolunteerHistoryItem
 import com.google.gson.annotations.SerializedName
@@ -12,6 +13,7 @@ data class DigitalCertificateDto(
     @SerializedName("id") val id: Long,
     @SerializedName("volunteerId") val volunteerId: Long,
     @SerializedName("convocatoriaId") val convocatoriaId: Long,
+    @SerializedName("organizationId") val organizationId: Long? = null,
     @SerializedName("verificationHash") val verificationHash: String,
     @SerializedName("issuerSignature") val issuerSignature: String? = null,
     @SerializedName("integrityVerified") val integrityVerified: Boolean = true,
@@ -34,6 +36,7 @@ data class DigitalCertificateDto(
             id = id,
             volunteerId = volunteerId,
             convocatoriaId = convocatoriaId,
+            organizationId = organizationId,
             verificationHash = verificationHash,
             accreditedHours = accreditedHours,
             pdfDownloadUrl = pdfDownloadUrl,
@@ -125,7 +128,9 @@ data class EvaluacionDto(
     @SerializedName("tipoEvaluador") val tipoEvaluador: String = "VOLUNTARIO",
     @SerializedName("score") val score: Int = 5,
     @SerializedName("feedback") val feedback: String? = null,
-    @SerializedName("fecha") val fecha: String? = null
+    @SerializedName("fecha") val fecha: String? = null,
+    @SerializedName("evaluadorName") val evaluadorName: String? = null,
+    @SerializedName("evaluadorUsername") val evaluadorUsername: String? = null
 ) {
     fun toDomain(): Evaluacion {
         val tipo = if (tipoEvaluador.equals("ONG", ignoreCase = true)) TipoEvaluador.ONG else TipoEvaluador.VOLUNTARIO
@@ -136,7 +141,29 @@ data class EvaluacionDto(
             tipoEvaluador = tipo,
             score = score,
             feedback = feedback,
-            fecha = fecha ?: "Hoy"
+            fecha = fecha?.take(10) ?: "Hoy",
+            evaluadorName = evaluadorName?.takeIf { it.isNotBlank() },
+            evaluadorUsername = evaluadorUsername?.takeIf { it.isNotBlank() }
+        )
+    }
+}
+
+data class ParticipantRatingSummaryDto(
+    @SerializedName("volunteerId") val volunteerId: Long,
+    @SerializedName("volunteerName") val volunteerName: String = "",
+    @SerializedName("volunteerUsername") val volunteerUsername: String? = null,
+    @SerializedName("averageScore") val averageScore: Double = 0.0,
+    @SerializedName("totalReviews") val totalReviews: Int = 0,
+    @SerializedName("reviews") val reviews: List<EvaluacionDto>? = emptyList()
+) {
+    fun toDomain(): ParticipantRatingSummary {
+        return ParticipantRatingSummary(
+            volunteerId = volunteerId,
+            volunteerName = volunteerName.ifBlank { "Voluntario #$volunteerId" },
+            volunteerUsername = volunteerUsername?.takeIf { it.isNotBlank() },
+            averageScore = averageScore,
+            totalReviews = totalReviews,
+            reviews = reviews?.map { it.toDomain() } ?: emptyList()
         )
     }
 }

@@ -262,6 +262,102 @@ fun ProfileHomeScreen(
                             ) {
                                 Text(bvText("Editar perfil de ONG"))
                             }
+
+                            OutlinedButton(
+                                onClick = onNavigateToNotifications,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text(bvText("Centro de Notificaciones"))
+                            }
+
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    val reviews = state.organizationReviews
+                                    val avgText = if (reviews.isNotEmpty()) {
+                                        String.format("%.1f★", reviews.map { it.score }.average())
+                                    } else {
+                                        "Sin calificaciones"
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = bvText("Calificaciones de Estudiantes"),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = "$avgText (${reviews.size})",
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.SemiBold,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    }
+                                    if (reviews.isEmpty()) {
+                                        Text(
+                                            text = bvText("Aún no has recibido evaluaciones de estudiantes."),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else {
+                                        reviews.forEach { review ->
+                                            Card(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                shape = RoundedCornerShape(8.dp),
+                                                colors = CardDefaults.cardColors(
+                                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                                )
+                                            ) {
+                                                Column(modifier = Modifier.padding(10.dp)) {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                    ) {
+                                                        Text(
+                                                            text = review.evaluadorName
+                                                                ?: review.evaluadorUsername
+                                                                ?: "Voluntario #${review.evaluadorId}",
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            style = MaterialTheme.typography.bodySmall
+                                                        )
+                                                        Text(
+                                                            text = "${review.score}/5 ★ · ${review.fecha}",
+                                                            color = MaterialTheme.colorScheme.secondary,
+                                                            fontWeight = FontWeight.Bold,
+                                                            style = MaterialTheme.typography.bodySmall
+                                                        )
+                                                    }
+                                                    if (!review.evaluadorUsername.isNullOrBlank()) {
+                                                        Text(
+                                                            text = review.evaluadorUsername,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+                                                    if (!review.feedback.isNullOrBlank()) {
+                                                        Spacer(Modifier.height(4.dp))
+                                                        Text(
+                                                            text = review.feedback,
+                                                            style = MaterialTheme.typography.bodySmall
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         if (showOrgEditDialog) {

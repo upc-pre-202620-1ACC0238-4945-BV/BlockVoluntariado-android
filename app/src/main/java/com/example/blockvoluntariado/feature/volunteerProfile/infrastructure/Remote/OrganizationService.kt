@@ -5,6 +5,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PUT
+import retrofit2.http.Path
 
 data class OrganizationProfileDto(
     @SerializedName("id") val id: Long? = null,
@@ -33,6 +34,11 @@ interface OrganizationService {
 
     @GET("v1/organizations/me")
     suspend fun getMyOrganizationProfile(): Response<OrganizationProfileDto>
+
+    @GET("v1/organizations/{userId}/profile")
+    suspend fun getOrganizationProfileByUserId(
+        @Path("userId") userId: Long
+    ): Response<OrganizationProfileDto>
 
     @PUT("v1/organizations/me")
     suspend fun updateMyOrganizationProfile(

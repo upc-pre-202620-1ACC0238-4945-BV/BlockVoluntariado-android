@@ -86,9 +86,17 @@ class VolunteerRepositoryImpl @Inject constructor(
             val requestDto = UpdateVolunteerProfileRequestDto(
                 firstName = profile.personalName.firstName,
                 lastName = profile.personalName.lastName,
-                universityName = existing?.universityName?.ifBlank { "UPC" } ?: "UPC",
-                studentCode = existing?.studentCode?.ifBlank { "U20260000$id" } ?: "U20260000$id",
-                phoneNumber = existing?.phoneNumber?.ifBlank { "+51 900000000" } ?: "+51 900000000"
+                universityName = profile.universityName?.trim()?.ifBlank { null }
+                    ?: existing?.universityName?.ifBlank { "UPC" }
+                    ?: "UPC",
+                studentCode = profile.studentCode?.trim()?.ifBlank { null }
+                    ?: existing?.studentCode?.ifBlank { "U20260000$id" }
+                    ?: "U20260000$id",
+                phoneNumber = profile.phoneNumber?.trim()?.ifBlank { null }
+                    ?: existing?.phoneNumber?.ifBlank { "+51 900000000" }
+                    ?: "+51 900000000",
+                dniDocument = profile.dniDocument?.trim()?.ifBlank { null }
+                    ?: existing?.dniDocument?.ifBlank { null }
             )
             val response = service.updateVolunteerProfile(id, requestDto)
             if (response.isSuccessful && response.body() != null) {
